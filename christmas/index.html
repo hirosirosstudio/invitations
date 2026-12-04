@@ -390,6 +390,7 @@ footer{padding:26px 16px 34px;background:#1d0206;font-family:var(--caps);font-si
     return r;
   }
   var m = location.hash.match(/[#&]d=([^&]+)/);
+  D.demo = !m;
   if(m){ try{ var u = decode(m[1]); for(var k in u){ if(Object.prototype.hasOwnProperty.call(D,k) && typeof u[k]==='string') D[k]=u[k]; } }catch(e){} }
   var dt = new Date(D.date+'T'+(D.start||'18:00')+':00');
   var ok = !isNaN(dt.getTime());
@@ -501,6 +502,7 @@ var intro = document.getElementById('intro'), flash = document.querySelector('.f
     document.getElementById('err').style.display='none';
     var btn = form.querySelector('button'); btn.disabled = true; btn.textContent = 'Sending…';
     function done(){ form.style.display='none'; document.getElementById('thanks').style.display='block'; burst(true); }
+    if(window.__INV && window.__INV.demo){ setTimeout(done, 700); return; }
     if(!/docs\.google\.com\/forms\//.test(RSVP_FORM_LINK||'')){ btn.disabled=false; btn.textContent='Send my RSVP'; var e2=document.getElementById('err'); e2.textContent='The host has not connected the RSVP form yet.'; e2.style.display='block'; return; }
     var action = RSVP_FORM_LINK.split('?')[0].replace(/\/(viewform|edit)\/?$/,'/formResponse');
     var body = new URLSearchParams();

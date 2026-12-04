@@ -163,6 +163,7 @@ body:not(.unlocked) .pvbtn{display:none!important}
         <h2><span class="n">6</span>Create your link</h2>
         <div class="warn">Check every detail first. If you change something later, you'll get a <b>new</b> link, and guests who have the old link will still see the old details.</div>
         <div class="actions"><button class="btn-gold" id="make" type="button">Create my invitation link</button></div>
+        <p style="margin-top:14px;font-size:13px;opacity:.75">Your details are saved only in this browser, on this device. <button type="button" id="startOver" style="background:none;border:0;padding:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">Start over with a blank sample</button></p>
 
         <div id="result">
           <p style="margin-top:18px" class="caps">Your invitation link</p>
@@ -236,6 +237,11 @@ body:not(.unlocked) .pvbtn{display:none!important}
   inputs.forEach(el => el.addEventListener('input', onInput));
   mb.addEventListener('change', onInput);
   $('replay').addEventListener('click', preview);
+  $('startOver').addEventListener('click', () => {
+    if(!confirm('Clear all your details and start again from the sample?')) return;
+    try{ localStorage.removeItem('inv-draft'); }catch(e){}
+    location.href = base + 'edit.html';
+  });
   $('pvOpen').addEventListener('click', () => { collect(); preview(); document.body.classList.add('pv-open'); });
   $('pvClose').addEventListener('click', () => document.body.classList.remove('pv-open'));
 

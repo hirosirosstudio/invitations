@@ -188,7 +188,7 @@ body:not(.unlocked) .pvbtn{display:none!important}
 <button type="button" class="btn-gold pvbtn" id="pvOpen">Preview</button>
 <div class="toast" id="toast" role="status"></div>
 
-<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script src="qrcode.min.js"></script>
 <script>
 {
   /* SHA-256 of the access code (upper-case). */
@@ -198,8 +198,11 @@ body:not(.unlocked) .pvbtn{display:none!important}
   const base = location.href.replace(/[#?].*$/,'').replace(/edit\.html$/,'');
   const $ = id => document.getElementById(id);
 
-  const enc = obj => { const b = new TextEncoder().encode(JSON.stringify(obj)); let s=''; b.forEach(c=>s+=String.fromCharCode(c)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
-  const dec = str => { str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='='; const bin=atob(str), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return JSON.parse(new TextDecoder().decode(u)); };
+  const K = {"title1":"a","title2":"b","kicker":"c","host":"h","date":"d","start":"s","end":"e","venue":"v","address":"ad","expect":"x","dressTheme":"dt","dressNote":"dn","rsvpBy":"r","footer":"f","formLink":"g"};
+  const pack = o => { const r={}; for(const k in o){ if(!(k in K)) continue; let v=o[k]; if(k==='formLink'){ const m=/forms\/d\/e\/([\w-]+)\/viewform/.exec(v); if(m) v='~'+m[1]; } r[K[k]]=v; } return r; };
+  const unpack = o => { const r={}; for(const k in K){ if(K[k] in o) r[k]=o[K[k]]; else if(k in o) r[k]=o[k]; } if(r.formLink && r.formLink[0]==='~') r.formLink='https://docs.google.com/forms/d/e/'+r.formLink.slice(1)+'/viewform'; return r; };
+  const enc = obj => { const b = new TextEncoder().encode(JSON.stringify(pack(obj))); let s=''; b.forEach(c=>s+=String.fromCharCode(c)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+  const dec = str => { str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='='; const bin=atob(str), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return unpack(JSON.parse(new TextDecoder().decode(u))); };
   const sha = async t => { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join(''); };
   const store = { get(k){ try{return localStorage.getItem(k);}catch(e){return null;} }, set(k,v){ try{localStorage.setItem(k,v);}catch(e){} } };
   const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),1800); };

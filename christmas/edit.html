@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Edit your Christmas Party Invitation</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Pinyon+Script&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--wine:#3a0710;--wine2:#24030a;--gold:#e9c77b;--gold2:#c99a45;--ink:#f8ead0;--mut:rgba(248,234,208,.68);--line:rgba(233,199,123,.35)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{overflow-x:hidden}
+body{background:#1a0207 radial-gradient(ellipse at top,#4a0914,#1a0207 70%) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:var(--gold)}
+.script{font-family:"Pinyon Script",cursive;color:var(--gold);font-weight:400}
+.caps{font-family:Cinzel,Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+button,.btn{font:600 15px/1 Inter,system-ui,sans-serif;border-radius:999px;min-height:46px;padding:12px 20px;cursor:pointer;border:1px solid var(--gold);background:transparent;color:var(--gold);display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-gold{background:linear-gradient(135deg,#f7dc9a,#c99a45 55%,#f2d08a);color:#3a0710;border:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid rgba(233,199,123,.6);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* lock screen */
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.gatebox{width:min(100%,420px);text-align:center;padding:36px 26px;border:1px solid var(--line);border-radius:14px;background:rgba(30,2,8,.75)}
+.gatebox .script{font-size:52px;line-height:1}
+.gatebox p{color:var(--mut);margin:10px 0 20px}
+.gatebox input{text-align:center;letter-spacing:.12em;text-transform:uppercase}
+.gatebox .err{color:#ffc9b9;font-size:14px;margin-top:10px;min-height:20px}
+
+/* app */
+#app{display:none}
+header.top{padding:22px max(4vw,16px) 8px;text-align:center}
+header.top .script{font-size:clamp(40px,9vw,56px);line-height:1}
+header.top p{color:var(--mut);max-width:620px;margin:6px auto 0}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:16px max(4vw,16px) 60px;max-width:1180px;margin:0 auto}
+@media (min-width:960px){.wrap{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.pv{position:sticky;top:16px}}
+.panel{border:1px solid var(--line);border-radius:14px;background:rgba(30,2,8,.7);padding:20px}
+.panel+.panel{margin-top:16px}
+.panel h2{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.panel h2 .n{display:inline-flex;width:26px;height:26px;border-radius:50%;border:1px solid var(--gold);align-items:center;justify-content:center;font-size:12px;letter-spacing:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.grid3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+@media (max-width:520px){.grid2,.grid3{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-bottom:12px}
+input,textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;min-height:46px;border:1px solid var(--line);border-radius:8px;background:rgba(15,1,4,.65);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif}
+input[type=date],input[type=time]{color-scheme:dark}
+textarea{min-height:84px;resize:vertical}
+.hint{font-size:13px;color:var(--mut);margin:-4px 0 12px}
+.steps{list-style:none;counter-reset:s;margin:4px 0 14px}
+.steps li{counter-increment:s;position:relative;padding:0 0 10px 34px;color:var(--ink);font-size:15px}
+.steps li::before{content:counter(s);position:absolute;left:0;top:0;width:24px;height:24px;border-radius:50%;background:rgba(233,199,123,.15);color:var(--gold);font-size:12px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.ok{color:#bfe8b0;font-size:13px;min-height:18px}.bad{color:#ffc9b9;font-size:13px;min-height:18px}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+
+/* preview */
+.pv .phone{position:relative;width:min(100%,360px);aspect-ratio:9/18.5;margin:0 auto;border-radius:38px;padding:10px;background:#0c0103;box-shadow:0 0 0 1px rgba(233,199,123,.35),0 30px 70px rgba(0,0,0,.6)}
+.pv iframe{width:100%;height:100%;border:0;border-radius:30px;background:#1c0207;display:block}
+.pv .bar{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.pv .cap{text-align:center;color:var(--mut);font-size:13px;margin-top:8px}
+
+/* result */
+#result{display:none}
+#result .linkbox{display:flex;gap:8px;margin:6px 0 12px}
+#result .linkbox input{margin:0;font-size:14px}
+#qr{display:flex;justify-content:center;margin:14px 0 6px}
+#qr canvas,#qr img{background:#fff;padding:10px;border-radius:8px;width:220px!important;height:220px!important}
+.warn{border-left:3px solid var(--gold);padding:10px 12px;background:rgba(233,199,123,.08);border-radius:6px;font-size:14px;margin:12px 0}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#f2d08a;color:#3a0710;font-weight:600;padding:12px 18px;border-radius:999px;transition:transform .3s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<div id="gate">
+  <form class="gatebox" id="gateForm">
+    <div class="script">Welcome</div>
+    <p>Enter the access code from your instructions PDF to start editing your invitation.</p>
+    <input id="code" autocomplete="off" placeholder="ACCESS CODE" aria-label="Access code">
+    <button class="btn-gold" style="width:100%;margin-top:12px" type="submit">Start editing</button>
+    <div class="err" id="gateErr" role="alert"></div>
+  </form>
+</div>
+
+<div id="app">
+  <header class="top">
+    <div class="script">Your Invitation</div>
+    <p>Fill in your details. The preview updates as you type. When everything looks right, create your link and share it with your guests.</p>
+  </header>
+
+  <div class="wrap">
+    <div>
+      <section class="panel">
+        <h2><span class="n">1</span>Title &amp; hosts</h2>
+        <div class="grid2">
+          <label>Title, first word (script)<input data-f="title1" maxlength="20"></label>
+          <label>Title, second word<input data-f="title2" maxlength="20"></label>
+        </div>
+        <label>Line above the title<input data-f="kicker" maxlength="40"></label>
+        <label>Hosted by<input data-f="host" maxlength="70"></label>
+      </section>
+
+      <section class="panel">
+        <h2><span class="n">2</span>Date &amp; time</h2>
+        <div class="grid3">
+          <label>Date<input type="date" data-f="date"></label>
+          <label>Starts<input type="time" data-f="start"></label>
+          <label>Ends (optional)<input type="time" data-f="end"></label>
+        </div>
+        <p class="hint">The countdown and the “Add to Calendar” button use this date and time.</p>
+      </section>
+
+      <section class="panel">
+        <h2><span class="n">3</span>Location</h2>
+        <label>Place name<input data-f="venue" maxlength="60"></label>
+        <label>Full address<input data-f="address" maxlength="120"></label>
+        <p class="hint">“Get Directions” opens this address in Google Maps.</p>
+      </section>
+
+      <section class="panel">
+        <h2><span class="n">4</span>Details</h2>
+        <label>What to expect (leave empty to hide)<textarea data-f="expect" maxlength="300"></textarea></label>
+        <div class="grid2">
+          <label>Dress code theme<input data-f="dressTheme" maxlength="40"></label>
+          <label>RSVP by (e.g. December 10)<input data-f="rsvpBy" maxlength="40"></label>
+        </div>
+        <label>Dress code note (leave both empty to hide)<input data-f="dressNote" maxlength="120"></label>
+        <label>Closing message<input data-f="footer" maxlength="60"></label>
+      </section>
+
+      <section class="panel">
+        <h2><span class="n">5</span>Your RSVP form</h2>
+        <p class="hint" style="margin:0 0 10px">Replies go to <b>your own</b> Google account. Set it up once (about 2 minutes):</p>
+        <ol class="steps">
+          <li><a href="https://docs.google.com/forms/d/1Brhc2SzPj66VLBDcPU5wDFzeue1AwCytK8eRUBqb_f4/copy" target="_blank" rel="noopener">Click here to copy the RSVP form</a> and press <b>Make a copy</b>. Don't change the questions.</li>
+          <li>In your copy, press <b>Publish</b> (top right).</li>
+          <li>Press <b>Send</b> → the link icon → <b>Copy</b>. Leave “Shorten URL” unticked.</li>
+          <li>Paste that link below.</li>
+        </ol>
+        <label>Your Google Form link<input data-f="formLink" inputmode="url" placeholder="https://docs.google.com/forms/d/e/.../viewform"></label>
+        <div id="formMsg" class="hint"></div>
+        <p class="hint">To see replies: open your form → <b>Responses</b> tab.</p>
+      </section>
+
+      <section class="panel">
+        <h2><span class="n">6</span>Create your link</h2>
+        <div class="warn">Check every detail first. If you change something later, you'll get a <b>new</b> link, and guests who have the old link will still see the old details.</div>
+        <div class="actions"><button class="btn-gold" id="make" type="button">Create my invitation link</button></div>
+
+        <div id="result">
+          <p style="margin-top:18px" class="caps">Your invitation link</p>
+          <div class="linkbox"><input id="outLink" readonly aria-label="Your invitation link"><button id="copyLink" type="button">Copy</button></div>
+          <div class="actions">
+            <a class="btn" id="openLink" target="_blank" rel="noopener">Open my invitation</a>
+            <button type="button" id="dlQR">Download QR code</button>
+          </div>
+          <div id="qr" aria-label="QR code for your invitation link"></div>
+          <p class="hint" style="text-align:center">Guests can scan this QR code from a printed card or a screen.</p>
+          <p style="margin-top:16px" class="caps">Your private edit link</p>
+          <p class="hint" style="margin:4px 0 0">Save this to come back and edit later. Don't share it with guests.</p>
+          <div class="linkbox"><input id="editLink" readonly aria-label="Your edit link"><button id="copyEdit" type="button">Copy</button></div>
+        </div>
+      </section>
+    </div>
+
+    <aside class="pv" aria-label="Live preview">
+      <div class="phone"><iframe id="pv" title="Invitation preview"></iframe></div>
+      <div class="bar"><button type="button" id="replay">Replay envelope</button></div>
+      <p class="cap">Live preview — tap the envelope to open it</p>
+    </aside>
+  </div>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+<script>
+{
+  /* SHA-256 of the access code (upper-case). */
+  const CODE_HASH = "dd7162b9bce5427b85788c42821efd23dca3962530bd4d1aaf275e5b1e1edf95";
+  const FIELDS = ["title1","title2","kicker","host","date","start","end","venue","address","expect","dressTheme","dressNote","rsvpBy","footer","formLink"];
+  const DEFAULTS = {title1:"Christmas",title2:"Party",kicker:"Join us for a",host:"Hosted by The Miller Family",date:"2026-12-19",start:"18:00",end:"23:00",venue:"The Miller Home",address:"123 Holly Lane, Snowville, CO 80000",expect:"Festive cocktails, a holiday dinner, music, dancing and a Secret Santa gift exchange — bring a wrapped gift under $30!",dressTheme:"Festive Glam",dressNote:"Come dressed to impress in red, gold & sparkle.",rsvpBy:"December 10",footer:"Merry Christmas & Happy Holidays",formLink:""};
+  const base = location.href.replace(/[#?].*$/,'').replace(/edit\.html$/,'');
+  const $ = id => document.getElementById(id);
+
+  const enc = obj => { const b = new TextEncoder().encode(JSON.stringify(obj)); let s=''; b.forEach(c=>s+=String.fromCharCode(c)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+  const dec = str => { str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='='; const bin=atob(str), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return JSON.parse(new TextDecoder().decode(u)); };
+  const sha = async t => { const h = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join(''); };
+  const store = { get(k){ try{return localStorage.getItem(k);}catch(e){return null;} }, set(k,v){ try{localStorage.setItem(k,v);}catch(e){} } };
+  const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),1800); };
+
+  /* ---------- data ---------- */
+  let data = Object.assign({}, DEFAULTS);
+  const m = location.hash.match(/[#&]d=([^&]+)/);
+  if(m){ try{ const u=dec(m[1]); FIELDS.forEach(k=>{ if(typeof u[k]==='string') data[k]=u[k]; }); }catch(e){} }
+  else { const saved = store.get('inv-draft'); if(saved){ try{ Object.assign(data, JSON.parse(saved)); }catch(e){} } }
+
+  const inputs = document.querySelectorAll('[data-f]');
+  inputs.forEach(el => { el.value = data[el.dataset.f] || ''; });
+
+  function collect(){ inputs.forEach(el => { data[el.dataset.f] = el.value.trim(); }); store.set('inv-draft', JSON.stringify(data)); }
+  function checkForm(){
+    const v = data.formLink, msg = $('formMsg');
+    if(!v){ msg.className='hint'; msg.textContent='No form yet — the RSVP button will show “not connected”.'; return false; }
+    if(/forms\.gle\//.test(v)){ msg.className='bad'; msg.textContent='This is a shortened link. Copy it again with “Shorten URL” unticked.'; return false; }
+    if(/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform/.test(v)){ msg.className='ok'; msg.textContent='✓ Form link looks right.'; return true; }
+    if(/docs\.google\.com\/forms\/d\/[\w-]+\/edit/.test(v)){ msg.className='bad'; msg.textContent='This is the editing link. Use Send → link icon → Copy instead.'; return false; }
+    msg.className='bad'; msg.textContent='This doesn’t look like a Google Form link.'; return false;
+  }
+
+  /* ---------- preview ---------- */
+  let pvTimer;
+  function preview(){ $('pv').src = base + 'index.html#p=1&d=' + enc(data) + '&r=' + Date.now(); }
+  function onInput(){ collect(); checkForm(); $('result').style.display='none'; clearTimeout(pvTimer); pvTimer = setTimeout(preview, 700); }
+  inputs.forEach(el => el.addEventListener('input', onInput));
+  $('replay').addEventListener('click', preview);
+
+  /* ---------- link ---------- */
+  let qr;
+  $('make').addEventListener('click', () => {
+    collect();
+    if(!data.date){ toast('Please choose a date'); return; }
+    if(!checkForm() && !confirm('Your RSVP form is not connected yet. Create the link anyway?')) return;
+    const d = enc(data);
+    const link = base + 'index.html#d=' + d;
+    $('outLink').value = link; $('openLink').href = link;
+    $('editLink').value = base + 'edit.html#d=' + d;
+    $('qr').innerHTML = '';
+    if(window.QRCode){ qr = new QRCode($('qr'), {text: link, width: 512, height: 512, correctLevel: QRCode.CorrectLevel.L}); }
+    $('result').style.display = 'block';
+    $('result').scrollIntoView({behavior:'smooth', block:'start'});
+  });
+  const copy = async id => { const v=$(id).value; try{ await navigator.clipboard.writeText(v); }catch(e){ $(id).select(); document.execCommand('copy'); } toast('Copied!'); };
+  $('copyLink').addEventListener('click', () => copy('outLink'));
+  $('copyEdit').addEventListener('click', () => copy('editLink'));
+  $('dlQR').addEventListener('click', () => {
+    const c = $('qr').querySelector('canvas'); if(!c) return;
+    const out = document.createElement('canvas'); out.width = c.width + 80; out.height = c.height + 80;
+    const g = out.getContext('2d'); g.fillStyle = '#fff'; g.fillRect(0,0,out.width,out.height); g.drawImage(c,40,40);
+    const a = document.createElement('a'); a.download = 'invitation-qr.png'; a.href = out.toDataURL('image/png'); a.click();
+  });
+
+  /* ---------- gate ---------- */
+  function openApp(){ $('gate').style.display='none'; $('app').style.display='block'; checkForm(); preview(); }
+  if(store.get('inv-unlocked') === CODE_HASH) openApp();
+  $('gateForm').addEventListener('submit', async e => {
+    e.preventDefault();
+    const h = await sha($('code').value.trim().toUpperCase());
+    if(h === CODE_HASH){ store.set('inv-unlocked', h); openApp(); }
+    else $('gateErr').textContent = 'That code doesn’t match. Check your PDF and try again.';
+  });
+}
+</script>
+</body>
+</html>

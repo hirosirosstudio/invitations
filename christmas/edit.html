@@ -231,7 +231,7 @@ body:not(.unlocked) .pvbtn{display:none!important}
 
   /* ---------- preview ---------- */
   let pvTimer;
-  function preview(){ $('pv').src = base + 'index.html#p=1&d=' + enc(data) + '&r=' + Date.now(); }
+  function preview(){ $('pv').src = base + 'index.html?r=' + Date.now() + '#p=1&d=' + enc(data); }
   function onInput(){ collect(); checkForm(); $('result').style.display='none'; clearTimeout(pvTimer); pvTimer = setTimeout(preview, 700); }
   inputs.forEach(el => el.addEventListener('input', onInput));
   mb.addEventListener('change', onInput);

@@ -67,6 +67,20 @@ textarea{min-height:84px;resize:vertical}
 #qr{display:flex;justify-content:center;margin:14px 0 6px}
 #qr canvas,#qr img{background:#fff;padding:10px;border-radius:8px;width:220px!important;height:220px!important}
 .warn{border-left:3px solid var(--gold);padding:10px 12px;background:rgba(233,199,123,.08);border-radius:6px;font-size:14px;margin:12px 0}
+/* mobile preview button + full-screen preview */
+.pvbtn{display:none}
+body:not(.unlocked) .pvbtn{display:none!important}
+.pvclose{display:none}
+@media (max-width:959px){
+  .pvbtn{display:inline-flex;position:fixed;right:16px;bottom:18px;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .pv{display:none}
+  body.pv-open{overflow:hidden}
+  body.pv-open .pv{display:flex;flex-direction:column;justify-content:center;position:fixed;inset:0;z-index:20;padding:14px 14px 18px;background:rgba(18,1,5,.97)}
+  body.pv-open .pv .phone{width:auto;height:calc(100% - 110px);max-width:100%;aspect-ratio:9/18.5}
+  body.pv-open .pvbtn{display:none}
+body:not(.unlocked) .pvbtn{display:none!important}
+  .pvclose{display:inline-flex}
+}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#f2d08a;color:#3a0710;font-weight:600;padding:12px 18px;border-radius:999px;transition:transform .3s;z-index:9}
 .toast.on{transform:translateX(-50%) translateY(0)}
 </style>
@@ -166,11 +180,12 @@ textarea{min-height:84px;resize:vertical}
 
     <aside class="pv" aria-label="Live preview">
       <div class="phone"><iframe id="pv" title="Invitation preview"></iframe></div>
-      <div class="bar"><button type="button" id="replay">Replay envelope</button></div>
+      <div class="bar"><button type="button" id="replay">Replay envelope</button><button type="button" class="btn-gold pvclose" id="pvClose">Back to editing</button></div>
       <p class="cap">Live preview — tap the envelope to open it</p>
     </aside>
   </div>
 </div>
+<button type="button" class="btn-gold pvbtn" id="pvOpen">Preview</button>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
@@ -214,6 +229,8 @@ textarea{min-height:84px;resize:vertical}
   function onInput(){ collect(); checkForm(); $('result').style.display='none'; clearTimeout(pvTimer); pvTimer = setTimeout(preview, 700); }
   inputs.forEach(el => el.addEventListener('input', onInput));
   $('replay').addEventListener('click', preview);
+  $('pvOpen').addEventListener('click', () => { collect(); preview(); document.body.classList.add('pv-open'); });
+  $('pvClose').addEventListener('click', () => document.body.classList.remove('pv-open'));
 
   /* ---------- link ---------- */
   let qr;
@@ -241,7 +258,7 @@ textarea{min-height:84px;resize:vertical}
   });
 
   /* ---------- gate ---------- */
-  function openApp(){ $('gate').style.display='none'; $('app').style.display='block'; checkForm(); preview(); }
+  function openApp(){ $('gate').style.display='none'; $('app').style.display='block'; document.body.classList.add('unlocked'); checkForm(); preview(); }
   if(store.get('inv-unlocked') === CODE_HASH) openApp();
   $('gateForm').addEventListener('submit', async e => {
     e.preventDefault();

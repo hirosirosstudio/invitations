@@ -148,8 +148,8 @@ body:not(.unlocked) .pvbtn{display:none!important}
         <p class="hint" style="margin:0 0 10px">Replies go to <b>your own</b> Google account. Set it up once (about 2 minutes):</p>
         <ol class="steps">
           <li><a href="https://docs.google.com/forms/d/1Brhc2SzPj66VLBDcPU5wDFzeue1AwCytK8eRUBqb_f4/copy" target="_blank" rel="noopener">Click here to copy the RSVP form</a> and press <b>Make a copy</b>. Don't change the questions.</li>
-          <li>In your copy, press <b>Publish</b> (top right).</li>
-          <li>Press <b>Send</b> → the link icon → <b>Copy</b>. Leave “Shorten URL” unticked.</li>
+          <li>In your copy, press <b>Publish</b> (top right), then <b>Publish</b> again.</li>
+          <li>Click the <b>link icon</b> at the top (“Copy responder link”) → <b>Copy</b>. Leave “Shorten URL” unticked.</li>
           <li>Paste that link below.</li>
         </ol>
         <label>Your Google Form link<input data-f="formLink" inputmode="url" placeholder="https://docs.google.com/forms/d/e/.../viewform"></label>
@@ -222,7 +222,7 @@ body:not(.unlocked) .pvbtn{display:none!important}
     if(!v){ msg.className='hint'; msg.textContent='No form yet — the RSVP button will show “not connected”.'; return false; }
     if(/forms\.gle\//.test(v)){ msg.className='bad'; msg.textContent='This is a shortened link. Copy it again with “Shorten URL” unticked.'; return false; }
     if(/docs\.google\.com\/forms\/d\/e\/[\w-]+\/viewform/.test(v)){ msg.className='ok'; msg.textContent='✓ Form link looks right.'; return true; }
-    if(/docs\.google\.com\/forms\/d\/[\w-]+\/edit/.test(v)){ msg.className='bad'; msg.textContent='This is the editing link. Use Send → link icon → Copy instead.'; return false; }
+    if(/docs\.google\.com\/forms\/d\/[\w-]+\/edit/.test(v)){ msg.className='bad'; msg.textContent='This is the editing link. Use the link icon at the top of your form → Copy instead.'; return false; }
     msg.className='bad'; msg.textContent='This doesn’t look like a Google Form link.'; return false;
   }
 

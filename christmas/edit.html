@@ -141,6 +141,8 @@ body:not(.unlocked) .pvbtn{display:none!important}
         </div>
         <label>Dress code note (leave both empty to hide)<input data-f="dressNote" maxlength="120"></label>
         <label>Closing message<input data-f="footer" maxlength="60"></label>
+        <label style="display:flex;align-items:center;gap:10px;margin:4px 0 0;color:var(--ink);font-size:15px"><input type="checkbox" id="musicBox" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#c99a45"> Play soft Christmas music when guests open the envelope</label>
+        <p class="hint" style="margin-top:6px">Guests can turn the music off with the ♪ button.</p>
       </section>
 
       <section class="panel">
@@ -193,12 +195,12 @@ body:not(.unlocked) .pvbtn{display:none!important}
 {
   /* SHA-256 of the access code (upper-case). */
   const CODE_HASH = "dd7162b9bce5427b85788c42821efd23dca3962530bd4d1aaf275e5b1e1edf95";
-  const FIELDS = ["title1","title2","kicker","host","date","start","end","venue","address","expect","dressTheme","dressNote","rsvpBy","footer","formLink"];
-  const DEFAULTS = {title1:"Christmas",title2:"Party",kicker:"Join us for a",host:"Hosted by The Miller Family",date:"2026-12-19",start:"18:00",end:"23:00",venue:"The Miller Home",address:"123 Holly Lane, Snowville, CO 80000",expect:"Festive cocktails, a holiday dinner, music, dancing and a Secret Santa gift exchange — bring a wrapped gift under $30!",dressTheme:"Festive Glam",dressNote:"Come dressed to impress in red, gold & sparkle.",rsvpBy:"December 10",footer:"Merry Christmas & Happy Holidays",formLink:""};
+  const FIELDS = ["music","title1","title2","kicker","host","date","start","end","venue","address","expect","dressTheme","dressNote","rsvpBy","footer","formLink"];
+  const DEFAULTS = {title1:"Christmas",title2:"Party",kicker:"Join us for a",host:"Hosted by The Miller Family",date:"2026-12-19",start:"18:00",end:"23:00",venue:"The Miller Home",address:"123 Holly Lane, Snowville, CO 80000",expect:"Festive cocktails, a holiday dinner, music, dancing and a Secret Santa gift exchange — bring a wrapped gift under $30!",dressTheme:"Festive Glam",dressNote:"Come dressed to impress in red, gold & sparkle.",rsvpBy:"December 10",footer:"Merry Christmas & Happy Holidays",formLink:"",music:"on"};
   const base = location.href.replace(/[#?].*$/,'').replace(/edit\.html$/,'');
   const $ = id => document.getElementById(id);
 
-  const K = {"title1":"a","title2":"b","kicker":"c","host":"h","date":"d","start":"s","end":"e","venue":"v","address":"ad","expect":"x","dressTheme":"dt","dressNote":"dn","rsvpBy":"r","footer":"f","formLink":"g"};
+  const K = {"title1":"a","title2":"b","kicker":"c","host":"h","date":"d","start":"s","end":"e","venue":"v","address":"ad","expect":"x","dressTheme":"dt","dressNote":"dn","rsvpBy":"r","footer":"f","formLink":"g","music":"m"};
   const pack = o => { const r={}; for(const k in o){ if(!(k in K)) continue; let v=o[k]; if(k==='formLink'){ const m=/forms\/d\/e\/([\w-]+)\/viewform/.exec(v); if(m) v='~'+m[1]; } r[K[k]]=v; } return r; };
   const unpack = o => { const r={}; for(const k in K){ if(K[k] in o) r[k]=o[K[k]]; else if(k in o) r[k]=o[k]; } if(r.formLink && r.formLink[0]==='~') r.formLink='https://docs.google.com/forms/d/e/'+r.formLink.slice(1)+'/viewform'; return r; };
   const enc = obj => { const b = new TextEncoder().encode(JSON.stringify(pack(obj))); let s=''; b.forEach(c=>s+=String.fromCharCode(c)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
@@ -216,7 +218,8 @@ body:not(.unlocked) .pvbtn{display:none!important}
   const inputs = document.querySelectorAll('[data-f]');
   inputs.forEach(el => { el.value = data[el.dataset.f] || ''; });
 
-  function collect(){ inputs.forEach(el => { data[el.dataset.f] = el.value.trim(); }); store.set('inv-draft', JSON.stringify(data)); }
+  const mb = $('musicBox'); mb.checked = data.music !== 'off';
+  function collect(){ inputs.forEach(el => { data[el.dataset.f] = el.value.trim(); }); data.music = mb.checked ? 'on' : 'off'; store.set('inv-draft', JSON.stringify(data)); }
   function checkForm(){
     const v = data.formLink, msg = $('formMsg');
     if(!v){ msg.className='hint'; msg.textContent='No form yet — the RSVP button will show “not connected”.'; return false; }
@@ -231,6 +234,7 @@ body:not(.unlocked) .pvbtn{display:none!important}
   function preview(){ $('pv').src = base + 'index.html#p=1&d=' + enc(data) + '&r=' + Date.now(); }
   function onInput(){ collect(); checkForm(); $('result').style.display='none'; clearTimeout(pvTimer); pvTimer = setTimeout(preview, 700); }
   inputs.forEach(el => el.addEventListener('input', onInput));
+  mb.addEventListener('change', onInput);
   $('replay').addEventListener('click', preview);
   $('pvOpen').addEventListener('click', () => { collect(); preview(); document.body.classList.add('pv-open'); });
   $('pvClose').addEventListener('click', () => document.body.classList.remove('pv-open'));

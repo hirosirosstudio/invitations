@@ -211,6 +211,14 @@ footer{padding:26px 16px 34px;background:#1d0206;font-family:var(--caps);font-si
 /* sparkle canvas */
 #intro .fxc{z-index:4}
 
+/* music toggle */
+#mus{position:fixed;top:14px;right:14px;z-index:45;width:44px;height:44px;border-radius:50%;border:1px solid rgba(233,199,123,.75);background:rgba(30,2,8,.6);-webkit-backdrop-filter:blur(4px);backdrop-filter:blur(4px);color:var(--gold);display:none;align-items:center;justify-content:center;cursor:pointer;padding:0}
+#mus.on{display:flex}
+#mus svg{width:20px;height:20px}
+#mus .x{display:none}
+#mus.muted .x{display:block}
+#mus.muted .n{opacity:.45}
+@media (min-width:600px){#mus{right:calc(50% - 280px + 14px);top:42px}}
 @media (prefers-reduced-motion:reduce){
   *,*::before,*::after{animation:none!important;transition:none!important}
   .rv,#party{opacity:1!important;transform:none!important;filter:none!important}
@@ -220,6 +228,8 @@ footer{padding:26px 16px 34px;background:#1d0206;font-family:var(--caps);font-si
 <body class="locked">
 <div class="backdrop" aria-hidden="true"></div>
 <div class="flash" aria-hidden="true"></div>
+<audio id="bgm" src="music.mp3" loop preload="auto"></audio>
+<button id="mus" type="button" aria-label="Turn music off"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><g class="n"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></g><path class="x" d="M3 3l18 18"/></svg></button>
 
 <!-- ENVELOPE -->
 <div id="intro" role="button" tabindex="0" aria-label="Tap to open the invitation">
@@ -378,13 +388,14 @@ footer{padding:26px 16px 34px;background:#1d0206;font-family:var(--caps);font-si
     expect:"Festive cocktails, a holiday dinner, music, dancing and a Secret Santa gift exchange — bring a wrapped gift under $30!",
     dressTheme:"Festive Glam", dressNote:"Come dressed to impress in red, gold & sparkle.",
     rsvpBy:"December 10", footer:"Merry Christmas & Happy Holidays",
-    formLink:"https://docs.google.com/forms/d/e/1FAIpQLSdoXruC205B_bCpvyCrWUUsYq9qfoJVY6HGMZeyio2tPFb_6g/viewform"
+    formLink:"https://docs.google.com/forms/d/e/1FAIpQLSdoXruC205B_bCpvyCrWUUsYq9qfoJVY6HGMZeyio2tPFb_6g/viewform",
+    music:"on"
   };
   function decode(str){
     str = str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length % 4) str += '=';
     var bin = atob(str), bytes = new Uint8Array(bin.length);
     for(var i=0;i<bin.length;i++) bytes[i] = bin.charCodeAt(i);
-    var o = JSON.parse(new TextDecoder().decode(bytes)), K = {"title1":"a","title2":"b","kicker":"c","host":"h","date":"d","start":"s","end":"e","venue":"v","address":"ad","expect":"x","dressTheme":"dt","dressNote":"dn","rsvpBy":"r","footer":"f","formLink":"g"}, r = {};
+    var o = JSON.parse(new TextDecoder().decode(bytes)), K = {"title1":"a","title2":"b","kicker":"c","host":"h","date":"d","start":"s","end":"e","venue":"v","address":"ad","expect":"x","dressTheme":"dt","dressNote":"dn","rsvpBy":"r","footer":"f","formLink":"g","music":"m"}, r = {};
     for(var k in K){ if(K[k] in o) r[k]=o[K[k]]; else if(k in o) r[k]=o[k]; }
     if(r.formLink && r.formLink.charAt(0)==='~') r.formLink='https://docs.google.com/forms/d/e/'+r.formLink.slice(1)+'/viewform';
     return r;
@@ -444,11 +455,25 @@ footer{padding:26px 16px 34px;background:#1d0206;font-family:var(--caps);font-si
 function hostLock(on){ try{ if(host!==window){ host.document.documentElement.style.overflow = on ? 'hidden' : ''; host.document.body.style.overflow = on ? 'hidden' : ''; if(on) host.scrollTo(0,0); } }catch(e){} }
 hostLock(true);
 var intro = document.getElementById('intro'), flash = document.querySelector('.flash'), opened=false;
+  var bgm = document.getElementById('bgm'), mus = document.getElementById('mus');
+  var musicOn = !(window.__INV && window.__INV.music === 'off');
+  function fadeTo(v, ms){ var v0=bgm.volume, t0=performance.now(); (function f(n){ var k=Math.min(1,(n-t0)/ms); bgm.volume=Math.max(0,Math.min(1,v0+(v-v0)*k)); if(k<1) requestAnimationFrame(f); else if(v===0) bgm.pause(); })(t0); }
+  function startMusic(){
+    if(!musicOn || !bgm) return;
+    try{ bgm.volume=0; var p=bgm.play(); if(p&&p.catch) p.catch(function(){}); fadeTo(.55, 2500); mus.classList.add('on'); }catch(e){}
+  }
+  if(mus) mus.addEventListener('click', function(e){
+    e.stopPropagation();
+    if(bgm.paused){ var p=bgm.play(); if(p&&p.catch) p.catch(function(){}); fadeTo(.55, 800); mus.classList.remove('muted'); mus.setAttribute('aria-label','Turn music off'); }
+    else { fadeTo(0, 500); mus.classList.add('muted'); mus.setAttribute('aria-label','Turn music on'); }
+  });
+  document.addEventListener('visibilitychange', function(){ if(document.hidden && bgm && !bgm.paused){ bgm.pause(); bgm._resume=true; } else if(!document.hidden && bgm && bgm._resume){ bgm._resume=false; var p=bgm.play(); if(p&&p.catch) p.catch(function(){}); } });
   function openInvite(e){
     if(opened) return; opened = true;
     if(e && e.preventDefault) e.preventDefault();
     var T = reduce ? [0,0,0,0,0] : [0,650,1150,2350,3300];
     function at(i,f){ setTimeout(f,T[i]); }
+    startMusic();
     at(0,function(){ intro.classList.add('s1'); sparkAt(0.5,0.652,40); });
     at(1,function(){ intro.classList.add('s2'); });
     at(2,function(){ intro.classList.add('s3'); });

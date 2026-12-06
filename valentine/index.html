@@ -227,7 +227,7 @@ body.her .yaytitle,body.her .resmsg{color:#8a0f27;text-shadow:0 0 14px rgba(255,
     <img class="ansimg pop d1" id="ansImg" alt="Your answer card">
     <div class="textback pop d2">
       <button class="btn btn-love" id="sendBtn" type="button">Send my answer</button>
-      <small id="sendHint">Sends this card to <span data-k="from">Jake</span></small>
+      <small id="sendHint">Sends <span data-k="from">Jake</span> a link to your answer</small>
     </div>
   </div>
   <div class="replay"><button type="button" id="again">Watch again</button></div>
@@ -265,7 +265,8 @@ body.her .yaytitle,body.her .resmsg{color:#8a0f27;text-shadow:0 0 14px rgba(255,
   document.getElementById('q').textContent=D.q||DEF[theme].q;
   document.getElementById('yes').textContent=D.yl||'Yes';
   document.getElementById('no').textContent=D.nl||'No';
-  if(!D.from){ document.getElementById('sendHint').textContent='Saves this card so you can send it'; }
+  if(!D.from){ document.getElementById('sendHint').textContent='Sends a link to your answer'; }
+  var am=location.hash.match(/[#&]a=([01])/); D.answered = am ? am[1] : null; D.dparam = m ? m[1] : null; D.theme=theme;
 })();
 </script>
 <script>
@@ -373,7 +374,7 @@ body.her .yaytitle,body.her .resmsg{color:#8a0f27;text-shadow:0 0 14px rgba(255,
   /* ---------- 4. the answer + answer card ---------- */
   var cardBlob=null;
   function answer(isYes){
-    show('yay'); no.classList.add('gone');
+    lastYes=isYes; show('yay'); no.classList.add('gone');
     $('resTitle').textContent=isYes?'Yay!':'Oh no…';
     $('resMsg').textContent=isYes?D.yes:D.no;
     $('sendBtn').textContent=D.from?('Send my answer to '+D.from):'Send my answer';
@@ -419,14 +420,32 @@ body.her .yaytitle,body.her .resmsg{color:#8a0f27;text-shadow:0 0 14px rgba(255,
       c.toBlob(function(b){ cardBlob=b; },'image/jpeg',.92);
     });
   }
+  function answerLink(isYes){
+    var u=location.href.split('#')[0].split('?')[0];
+    return D.dparam ? u+'#d='+D.dparam+'&a='+(isYes?1:0) : u+'?v='+D.theme+'#a='+(isYes?1:0);
+  }
+  var lastYes=true;
   $('sendBtn').addEventListener('click',function(){
-    if(!cardBlob) return;
-    var name=((D.to||'my')+'-answer.jpg').replace(/[^\w.-]+/g,'-');
-    var file=null; try{ file=new File([cardBlob],name,{type:'image/jpeg'}); }catch(e){}
-    var text=(D.to?D.to+"'s":'My')+' answer ❤';
-    if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file],text:text}).catch(function(){}); return; }
-    var a=document.createElement('a'); a.href=URL.createObjectURL(cardBlob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
+    var url=answerLink(lastYes), text=(D.to||'Your Valentine')+' answered your question 💌';
+    if(navigator.share){ navigator.share({title:text,text:text,url:url}).catch(function(){}); return; }
+    var done=function(){ $('sendHint').textContent='Link copied! Paste it in a message to '+(D.from||'them')+'.'; };
+    if(navigator.clipboard&&navigator.clipboard.writeText){ navigator.clipboard.writeText(url).then(done,function(){ prompt('Copy this link and send it:',url); }); }
+    else prompt('Copy this link and send it:',url);
   });
+
+  /* ---------- the person who sent it opens the answer link ---------- */
+  if(D.answered!==null){
+    var y=D.answered==='1';
+    opened=true; hostLock(false);
+    setTimeout(function(){
+      answer(y);
+      $('resTitle').textContent=y?'Yay!':'Oh no…';
+      $('resMsg').textContent=(D.to||'They')+(y?' said yes ❤':' said no 💔');
+      document.querySelector('#yay .textback').style.display='none';
+      $('again').textContent='See the surprise again';
+    },150);
+    $('again').addEventListener('click',function(e){ e.stopImmediatePropagation(); location.href=location.href.replace(/&?a=[01]/,'').replace(/#$/,''); location.reload(); },true);
+  }
 
   /* ---------- watch again ---------- */
   $('again').addEventListener('click',function(){

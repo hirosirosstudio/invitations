@@ -353,10 +353,12 @@ body.her .yaytitle,body.her .resmsg{color:#8a0f27;text-shadow:0 0 14px rgba(255,
     yes.style.transform='scale('+Math.min(1+tries*.14,1.7)+')';
     tease.textContent=lines[Math.min(tries-1,lines.length-1)]; tease.classList.add('in');
     no.textContent=tries>=MAX?(D.nl||'No'):labels[Math.min(tries,labels.length-1)];
-    var scr=$('ask').getBoundingClientRect(), bw=no.offsetWidth, bh=no.offsetHeight, yr=yes.getBoundingClientRect();
-    if(!no.classList.contains('free')){ var r=no.getBoundingClientRect(); no.style.left=r.left+'px'; no.style.top=r.top+'px'; no.classList.add('free'); void no.offsetWidth; }
+    /* positions are relative to the question screen (it is a centered column on wide screens) */
+    var scr=$('ask').getBoundingClientRect(), bw=no.offsetWidth, bh=no.offsetHeight, y0=yes.getBoundingClientRect();
+    var yr={left:y0.left-scr.left,right:y0.right-scr.left,top:y0.top-scr.top,bottom:y0.bottom-scr.top};
+    if(!no.classList.contains('free')){ var r=no.getBoundingClientRect(); no.style.left=(r.left-scr.left)+'px'; no.style.top=(r.top-scr.top)+'px'; no.classList.add('free'); void no.offsetWidth; }
     var x,y,n=0;
-    do{ x=scr.left+16+Math.random()*(scr.width-bw-32); y=scr.top+70+Math.random()*(scr.height-bh-140); n++; }
+    do{ x=16+Math.random()*(scr.width-bw-32); y=70+Math.random()*(scr.height-bh-140); n++; }
     while(n<40 && x<yr.right+24 && x+bw>yr.left-24 && y<yr.bottom+24 && y+bh>yr.top-24);
     no.style.left=x+'px'; no.style.top=y+'px';
     no.style.transform=tries>=MAX?'':'scale('+Math.max(1-tries*.06,.75)+')';

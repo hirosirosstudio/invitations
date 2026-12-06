@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Create your Valentine surprise</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@400;600&family=Pinyon+Script&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--acc:#c3122d;--acc2:#e2425a;--ink:#fbeef0;--mut:rgba(251,238,240,.7);--line:rgba(226,66,90,.4);--panel:rgba(40,6,14,.72)}
+*{box-sizing:border-box;margin:0;padding:0;min-width:0}
+html,body{overflow-x:hidden}
+body{background:#1a0509 radial-gradient(ellipse at top,#5a0f22,#1a0509 70%) fixed;color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;-webkit-font-smoothing:antialiased;min-height:100vh}
+a{color:#ff9aaa}
+.script{font-family:"Pinyon Script",cursive;color:#ff8fa0;font-weight:400}
+.caps{font-family:Cinzel,Georgia,serif;letter-spacing:.14em;text-transform:uppercase}
+button,.btn{font:600 15px/1 Inter,system-ui,sans-serif;border-radius:999px;min-height:46px;padding:12px 20px;cursor:pointer;border:1px solid #ff8fa0;background:transparent;color:#ffb3bf;display:inline-flex;align-items:center;justify-content:center;gap:8px;text-decoration:none}
+.btn-love{background:linear-gradient(135deg,var(--acc2),var(--acc) 60%,#8e0c22);color:#fff;border:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible,.btn:focus-visible{outline:3px solid rgba(255,143,160,.6);outline-offset:2px}
+#gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+.gatebox{width:min(100%,420px);text-align:center;padding:36px 26px;border:1px solid var(--line);border-radius:14px;background:var(--panel)}
+.gatebox .script{font-size:54px;line-height:1}
+.gatebox p{color:var(--mut);margin:10px 0 20px}
+.gatebox input{text-align:center;letter-spacing:.12em;text-transform:uppercase}
+.gatebox .err{color:#ffc9c0;font-size:14px;margin-top:10px;min-height:20px}
+#app{display:none}
+header.top{padding:22px max(4vw,16px) 8px;text-align:center}
+header.top .script{font-size:clamp(42px,9vw,58px);line-height:1}
+header.top p{color:var(--mut);max-width:620px;margin:6px auto 0}
+.badge{display:inline-block;margin-top:8px;padding:4px 12px;border:1px solid var(--line);border-radius:999px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:#ffb3bf}
+.wrap{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;padding:16px max(4vw,16px) 60px;max-width:1180px;margin:0 auto}
+@media (min-width:960px){.wrap{grid-template-columns:minmax(0,1fr) 400px;align-items:start}.pv{position:sticky;top:16px}}
+.panel{border:1px solid var(--line);border-radius:14px;background:var(--panel);padding:20px}
+.panel+.panel{margin-top:16px}
+.panel h2{font-family:Cinzel,Georgia,serif;font-weight:600;font-size:15px;letter-spacing:.16em;text-transform:uppercase;color:#ffb3bf;margin-bottom:14px;display:flex;align-items:center;gap:10px}
+.panel h2 .n{display:inline-flex;width:26px;height:26px;border-radius:50%;border:1px solid #ff8fa0;align-items:center;justify-content:center;font-size:12px;letter-spacing:0}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+@media (max-width:520px){.grid2{grid-template-columns:minmax(0,1fr)}}
+label{display:block;font-size:13px;font-weight:500;color:var(--mut);margin-bottom:12px}
+input,textarea{display:block;width:100%;margin-top:6px;padding:11px 13px;min-height:46px;border:1px solid var(--line);border-radius:8px;background:rgba(15,2,5,.65);color:var(--ink);font:16px/1.4 Inter,system-ui,sans-serif}
+textarea{min-height:150px;resize:vertical}
+.hint{font-size:13px;color:var(--mut);margin:-4px 0 12px}
+.count{float:right;font-size:12px;color:var(--mut)}
+.actions{display:flex;flex-wrap:wrap;gap:10px}
+.pv .phone{position:relative;width:min(100%,360px);aspect-ratio:9/18.5;margin:0 auto;border-radius:38px;padding:10px;background:#0c0103;box-shadow:0 0 0 1px rgba(255,143,160,.35),0 30px 70px rgba(0,0,0,.6)}
+.pv iframe{width:100%;height:100%;border:0;border-radius:30px;background:#1a0509;display:block}
+.pv .bar{display:flex;justify-content:center;gap:10px;margin-top:12px}
+.pv .cap{text-align:center;color:var(--mut);font-size:13px;margin-top:8px}
+#result{display:none}
+#result .linkbox{display:flex;gap:8px;margin:6px 0 12px}
+#result .linkbox input{margin:0;font-size:14px}
+#qr{display:flex;justify-content:center;margin:14px 0 6px}
+#qr canvas,#qr img{background:#fff;padding:10px;border-radius:8px;width:220px!important;height:220px!important}
+.warn{border-left:3px solid #ff8fa0;padding:10px 12px;background:rgba(255,143,160,.08);border-radius:6px;font-size:14px;margin:12px 0}
+.pvbtn{display:none}
+.pvclose{display:none}
+@media (max-width:959px){
+  body.unlocked .pvbtn{display:inline-flex;position:fixed;right:16px;bottom:18px;z-index:8;box-shadow:0 10px 30px rgba(0,0,0,.5)}
+  .pv{display:none}
+  body.pv-open{overflow:hidden}
+  body.pv-open .pv{display:flex;flex-direction:column;justify-content:center;position:fixed;inset:0;z-index:20;padding:14px 14px 18px;background:rgba(20,3,7,.97)}
+  body.pv-open .pv .phone{width:auto;height:calc(100% - 110px);max-width:100%;aspect-ratio:9/18.5}
+  body.pv-open .pvbtn{display:none!important}
+  .pvclose{display:inline-flex}
+}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%) translateY(120px);background:#ffb3bf;color:#5a0f22;font-weight:600;padding:12px 18px;border-radius:999px;transition:transform .3s;z-index:9}
+.toast.on{transform:translateX(-50%) translateY(0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div id="gate">
+  <form class="gatebox" id="gateForm">
+    <div class="script">Welcome</div>
+    <p>Enter the access code from your instructions PDF to create your Valentine surprise.</p>
+    <input id="code" autocomplete="off" placeholder="ACCESS CODE" aria-label="Access code">
+    <button class="btn-love" style="width:100%;margin-top:12px" type="submit">Start</button>
+    <div class="err" id="gateErr" role="alert"></div>
+  </form>
+</div>
+
+<div id="app">
+  <header class="top">
+    <div class="script">Your Valentine Surprise</div>
+    <p>Write your own words. The preview updates as you type. When it looks right, create your link and send it to your person.</p>
+    <span class="badge" id="badge">For Her</span>
+  </header>
+  <div class="wrap">
+    <div>
+      <section class="panel">
+        <h2><span class="n">1</span>Names</h2>
+        <div class="grid2">
+          <label>Their name<input data-f="to" maxlength="24" placeholder="e.g. Emma"></label>
+          <label>Your name (signature)<input data-f="from" maxlength="24" placeholder="e.g. Jake"></label>
+        </div>
+        <p class="hint">Leave your name empty if you'd rather not sign.</p>
+      </section>
+      <section class="panel">
+        <h2><span class="n">2</span>Your message</h2>
+        <label>Write anything you want them to read before the question <span class="count" id="cnt"></span><textarea data-f="msg" maxlength="600"></textarea></label>
+        <p class="hint">It types itself out like a handwritten note. Press Enter for a new line.</p>
+      </section>
+      <section class="panel">
+        <h2><span class="n">3</span>The question</h2>
+        <label>Your question<input data-f="q" maxlength="60"></label>
+        <p class="hint">Keep it or write your own, e.g. “Will you be my girlfriend?” or “Will you go on a date with me?”</p>
+        <label>Message after they press YES<input data-f="yes" maxlength="90"></label>
+      </section>
+      <section class="panel">
+        <h2><span class="n">4</span>Extras</h2>
+        <label>Your mobile number (optional)<input data-f="phone" inputmode="tel" maxlength="20" placeholder="+1 555 123 4567"></label>
+        <p class="hint">If you add it, the YES screen shows a button that opens a ready-made “YES! ❤” text message to you. Leave empty to hide the button.</p>
+        <label style="display:flex;align-items:center;gap:10px;margin:4px 0 0;color:var(--ink);font-size:15px"><input type="checkbox" id="musicBox" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#e2425a"> Play soft romantic music when the envelope opens</label>
+      </section>
+      <section class="panel">
+        <h2><span class="n">5</span>Create your link</h2>
+        <div class="warn">Check everything in the preview first. If you change something later you'll get a <b>new</b> link.</div>
+        <div class="actions"><button class="btn-love" id="make" type="button">Create my link</button></div>
+        <p style="margin-top:14px;font-size:13px;opacity:.75">Your words are saved only in this browser, on this device. <button type="button" id="startOver" style="background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">Start over with the sample</button></p>
+        <div id="result">
+          <p style="margin-top:18px" class="caps">Your link</p>
+          <div class="linkbox"><input id="outLink" readonly aria-label="Your link"><button id="copyLink" type="button">Copy</button></div>
+          <div class="actions"><a class="btn" id="openLink" target="_blank" rel="noopener">Open it</a><button type="button" id="dlQR">Download QR code</button></div>
+          <div id="qr" aria-label="QR code for your link"></div>
+          <p class="hint" style="text-align:center">Send the link by text or message, or print the QR code on a card.</p>
+          <p style="margin-top:16px" class="caps">Your private edit link</p>
+          <p class="hint" style="margin:4px 0 0">Save this to come back and change your words later. Don't send it to them.</p>
+          <div class="linkbox"><input id="editLink" readonly aria-label="Your edit link"><button id="copyEdit" type="button">Copy</button></div>
+        </div>
+      </section>
+    </div>
+    <aside class="pv" aria-label="Live preview">
+      <div class="phone"><iframe id="pv" title="Preview"></iframe></div>
+      <div class="bar"><button type="button" id="replay">Replay</button><button type="button" class="btn-love pvclose" id="pvClose">Back to editing</button></div>
+      <p class="cap">Live preview — tap the envelope to open it</p>
+    </aside>
+  </div>
+</div>
+<button type="button" class="btn-love pvbtn" id="pvOpen">Preview</button>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="qrcode.min.js"></script>
+<script>
+{
+  /* SHA-256 of the access codes (upper-case): one per version */
+  const CODES = {"b89406c9cae42f6de233e4e2342ff11204c96b12f781f8f47f1add3b2446ce27":"her","edf6e094e289caa5e46320404f42405f85b2c1c4d76556e66e7ef5de8274cd04":"him"};
+  const DEF = {
+    her:{to:"Emma",from:"Jake",msg:"From the moment I met you, every day has felt a little brighter. You make me laugh, you make me better, and you make my heart feel at home.\nSo I have just one question for you…",q:"Will you be my Valentine?",yes:"Best answer ever! I love you ❤",phone:"",music:"on"},
+    him:{to:"Jake",from:"Emma",msg:"You're my favorite person, my best friend and my biggest crush. I'd choose you every single day, again and again.\nSo I have just one question for you…",q:"Will you be my Valentine?",yes:"I knew you couldn't say no 😉 I love you ❤",phone:"",music:"on"}
+  };
+  const K = {t:"t",to:"to",from:"fr",msg:"m",q:"q",yes:"y",phone:"p",music:"mu"};
+  const base = location.href.replace(/[#?].*$/,'').replace(/edit\.html$/,'');
+  const $ = id => document.getElementById(id);
+  const pack = o => { const r={}; for(const k in K) if(o[k]!==undefined && o[k]!=='') r[K[k]]=o[k]; return r; };
+  const unpack = o => { const r={}; for(const k in K) if(K[k] in o) r[k]=o[K[k]]; return r; };
+  const enc = o => { const b=new TextEncoder().encode(JSON.stringify(pack(o))); let s=''; b.forEach(c=>s+=String.fromCharCode(c)); return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,''); };
+  const dec = str => { str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='='; const bin=atob(str), u=new Uint8Array(bin.length); for(let i=0;i<bin.length;i++) u[i]=bin.charCodeAt(i); return unpack(JSON.parse(new TextDecoder().decode(u))); };
+  const sha = async t => { const h=await crypto.subtle.digest('SHA-256', new TextEncoder().encode(t)); return [...new Uint8Array(h)].map(x=>x.toString(16).padStart(2,'0')).join(''); };
+  const store = { get(k){ try{return localStorage.getItem(k);}catch(e){return null;} }, set(k,v){ try{localStorage.setItem(k,v);}catch(e){} }, del(k){ try{localStorage.removeItem(k);}catch(e){} } };
+  const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),1800); };
+
+  let theme='her', data={};
+  const inputs=document.querySelectorAll('[data-f]'), mb=$('musicBox');
+  function load(){
+    data=Object.assign({t:theme}, DEF[theme]);
+    const m=location.hash.match(/[#&]d=([^&]+)/);
+    if(m){ try{ const u=dec(m[1]); if(u.t===theme) Object.assign(data,u); }catch(e){} }
+    else { const s=store.get('val-draft-'+theme); if(s){ try{ Object.assign(data, JSON.parse(s)); }catch(e){} } }
+    data.t=theme;
+    inputs.forEach(el=>{ el.value=data[el.dataset.f]||''; });
+    mb.checked=data.music!=='off';
+    $('badge').textContent = theme==='him' ? 'For Him' : 'For Her';
+    count();
+  }
+  function count(){ const v=document.querySelector('[data-f=msg]').value.length; $('cnt').textContent=v+' / 600'; }
+  function collect(){ inputs.forEach(el=>{ data[el.dataset.f]=el.value.trim(); }); data.music=mb.checked?'on':'off'; data.t=theme; store.set('val-draft-'+theme, JSON.stringify(data)); }
+  let pvTimer;
+  function preview(){ $('pv').src = base+'index.html?r='+Date.now()+'#p=1&d='+enc(data); }
+  function onInput(){ collect(); count(); $('result').style.display='none'; clearTimeout(pvTimer); pvTimer=setTimeout(preview,700); }
+  inputs.forEach(el=>el.addEventListener('input',onInput)); mb.addEventListener('change',onInput);
+  $('replay').addEventListener('click',preview);
+  $('pvOpen').addEventListener('click',()=>{ collect(); preview(); document.body.classList.add('pv-open'); });
+  $('pvClose').addEventListener('click',()=>document.body.classList.remove('pv-open'));
+  $('startOver').addEventListener('click',()=>{ if(!confirm('Clear your words and start again from the sample?')) return; store.del('val-draft-'+theme); location.href=base+'edit.html'; });
+  $('make').addEventListener('click',()=>{
+    collect();
+    if(!data.to){ toast('Please add their name'); return; }
+    const d=enc(data), link=base+'index.html#d='+d;
+    $('outLink').value=link; $('openLink').href=link; $('editLink').value=base+'edit.html#d='+d;
+    $('qr').innerHTML=''; if(window.QRCode) new QRCode($('qr'),{text:link,width:512,height:512,correctLevel:QRCode.CorrectLevel.L});
+    $('result').style.display='block'; $('result').scrollIntoView({behavior:'smooth',block:'start'});
+  });
+  const copy=async id=>{ const v=$(id).value; try{ await navigator.clipboard.writeText(v); }catch(e){ $(id).select(); document.execCommand('copy'); } toast('Copied!'); };
+  $('copyLink').addEventListener('click',()=>copy('outLink'));
+  $('copyEdit').addEventListener('click',()=>copy('editLink'));
+  $('dlQR').addEventListener('click',()=>{ const c=$('qr').querySelector('canvas'); if(!c) return; const o=document.createElement('canvas'); o.width=c.width+80; o.height=c.height+80; const g=o.getContext('2d'); g.fillStyle='#fff'; g.fillRect(0,0,o.width,o.height); g.drawImage(c,40,40); const a=document.createElement('a'); a.download='valentine-qr.png'; a.href=o.toDataURL('image/png'); a.click(); });
+
+  function openApp(t){ theme=t; $('gate').style.display='none'; $('app').style.display='block'; document.body.classList.add('unlocked'); load(); preview(); }
+  const saved=store.get('val-unlocked');
+  if(saved && CODES[saved]){
+    /* an edit link from the other version switches automatically only if that code was entered on this device */
+    let t=CODES[saved]; const m=location.hash.match(/[#&]d=([^&]+)/);
+    if(m){ try{ const u=dec(m[1]); if(u.t && u.t!==t && store.get('val-ok-'+u.t)) t=u.t; }catch(e){} }
+    openApp(t);
+  }
+  $('gateForm').addEventListener('submit',async e=>{
+    e.preventDefault();
+    const h=await sha($('code').value.trim().toUpperCase());
+    if(CODES[h]){ store.set('val-unlocked',h); store.set('val-ok-'+CODES[h],'1'); openApp(CODES[h]); }
+    else $('gateErr').textContent='That code doesn’t match. Check your PDF and try again.';
+  });
+}
+</script>
+</body>
+</html>

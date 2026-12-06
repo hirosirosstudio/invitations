@@ -111,8 +111,8 @@ textarea{min-height:150px;resize:vertical}
           <label>NO button text<input data-f="nl" maxlength="16" placeholder="No"></label>
         </div>
         <p class="hint">Make them yours, e.g. “Yeap” / “Nope” or “Of course!” / “Never”.</p>
-        <label style="display:flex;align-items:center;gap:10px;margin:4px 0 6px;color:var(--ink);font-size:15px"><input type="checkbox" id="runBox" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#e2425a"> The NO button runs away (they can only say yes 😉)</label>
-        <p class="hint" style="margin-top:6px">Untick this if you want them to be able to really press NO.</p>
+        <label style="display:flex;align-items:center;gap:10px;margin:4px 0 6px;color:var(--ink);font-size:15px"><input type="checkbox" id="runBox" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#e2425a"> The NO button plays hard to get</label>
+        <p class="hint" style="margin-top:6px">It runs away twice with cute messages (“Are you sure? 🥺”), then they can press it. Untick for a normal NO button.</p>
       </section>
       <section class="panel">
         <h2><span class="n">4</span>Their answer</h2>
@@ -180,12 +180,12 @@ textarea{min-height:150px;resize:vertical}
     else { const s=store.get('val-draft-'+theme); if(s){ try{ Object.assign(data, JSON.parse(s)); }catch(e){} } }
     data.t=theme;
     inputs.forEach(el=>{ el.value=data[el.dataset.f]||''; });
-    mb.checked=data.music!=='off'; rb.checked=data.run!=='0'; $('noWrap').style.display=rb.checked?'none':'';
+    mb.checked=data.music!=='off'; rb.checked=data.run!=='0'; 
     $('badge').textContent = theme==='him' ? 'For Him' : 'For Her';
     count();
   }
   function count(){ const v=document.querySelector('[data-f=msg]').value.length; $('cnt').textContent=v+' / 600'; }
-  function collect(){ inputs.forEach(el=>{ data[el.dataset.f]=el.value.trim(); }); data.music=mb.checked?'on':'off'; data.run=rb.checked?'1':'0'; $('noWrap').style.display=rb.checked?'none':''; data.t=theme; store.set('val-draft-'+theme, JSON.stringify(data)); }
+  function collect(){ inputs.forEach(el=>{ data[el.dataset.f]=el.value.trim(); }); data.music=mb.checked?'on':'off'; data.run=rb.checked?'1':'0';  data.t=theme; store.set('val-draft-'+theme, JSON.stringify(data)); }
   let pvTimer;
   function preview(){ $('pv').src = base+'index.html?r='+Date.now()+'#p=1&d='+enc(data); }
   function onInput(){ collect(); count(); $('result').style.display='none'; clearTimeout(pvTimer); pvTimer=setTimeout(preview,700); }

@@ -343,32 +343,32 @@ body.her .yaytitle,body.her .resmsg{color:#8a0f27;text-shadow:0 0 14px rgba(255,
 
   /* ---------- 3. the question ---------- */
   var no=$('no'), yes=$('yes'), tease=$('tease'), tries=0;
-  var lines=["Are you sure?","Really sure? 🥺","Think again!","Pretty please?","Don't do this to me…","You're breaking my heart 💔","I'll ask nicely… please?","Okay, last chance!"];
+  var lines=["Are you sure?","Really sure? 🥺","Think again!","Pretty please?","You're breaking my heart 💔"];
   var labels=["No","Are you sure?","Really?","Think again","Pretty please?","No… 🥺","Nope?","Last try"];
+  var MAX=2;
   function dodge(e){
+    if(tries>=MAX) return;                       /* after 5 escapes it stays still and can be pressed */
     if(e){ e.preventDefault(); e.stopPropagation(); }
     tries++;
-    yes.style.transform='scale('+Math.min(1+tries*.16,2.1)+')';
+    yes.style.transform='scale('+Math.min(1+tries*.14,1.7)+')';
     tease.textContent=lines[Math.min(tries-1,lines.length-1)]; tease.classList.add('in');
-    if(tries>=lines.length+1){ no.classList.add('gone'); tease.textContent="Looks like there's only one answer 😉"; return; }
-    no.textContent=labels[Math.min(tries,labels.length-1)];
+    no.textContent=tries>=MAX?(D.nl||'No'):labels[Math.min(tries,labels.length-1)];
     var scr=$('ask').getBoundingClientRect(), bw=no.offsetWidth, bh=no.offsetHeight, yr=yes.getBoundingClientRect();
     if(!no.classList.contains('free')){ var r=no.getBoundingClientRect(); no.style.left=r.left+'px'; no.style.top=r.top+'px'; no.classList.add('free'); void no.offsetWidth; }
     var x,y,n=0;
     do{ x=scr.left+16+Math.random()*(scr.width-bw-32); y=scr.top+70+Math.random()*(scr.height-bh-140); n++; }
     while(n<40 && x<yr.right+24 && x+bw>yr.left-24 && y<yr.bottom+24 && y+bh>yr.top-24);
     no.style.left=x+'px'; no.style.top=y+'px';
-    no.style.transform='scale('+Math.max(1-tries*.06,.6)+')';
+    no.style.transform=tries>=MAX?'':'scale('+Math.max(1-tries*.06,.75)+')';
+    if(tries>=MAX) tease.textContent='Okay… if you really must 🥺';
   }
   var fine=window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches;
-  var runaway=D.run!=='0';
-  if(runaway){
-    if(fine) no.addEventListener('mouseenter',dodge);
-    no.addEventListener('touchstart',dodge,{passive:false});
-    no.addEventListener('click',dodge);
-  } else {
-    no.addEventListener('click',function(){ answer(false); });
+  var playful=D.run!=='0';
+  if(playful){
+    if(fine) no.addEventListener('mouseenter',function(){ dodge(); });
+    no.addEventListener('touchstart',function(e){ if(tries<MAX) dodge(e); },{passive:false});
   }
+  no.addEventListener('click',function(e){ if(playful && tries<MAX){ dodge(e); return; } answer(false); });
   yes.addEventListener('click',function(){ answer(true); });
 
   /* ---------- 4. the answer + answer card ---------- */

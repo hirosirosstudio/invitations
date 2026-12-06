@@ -93,7 +93,12 @@ body.him #no{background:rgba(255,255,255,.08)}
 .yaycard .yesmsg{color:var(--ink);text-shadow:none;margin-top:8px}
 .yaycard .textback small{color:var(--soft);text-shadow:none}
 .yesmsg{margin-top:14px;max-width:420px;font-size:clamp(22px,6vw,28px);font-style:italic;line-height:1.35;color:var(--top);text-shadow:var(--topshadow)}
-.textback{margin-top:30px}
+.textback{margin-top:22px}
+.ansimg{display:block;width:min(74vw,300px);margin:6px auto 0;border-radius:10px;box-shadow:0 14px 40px rgba(0,0,0,.35)}
+.yaytitle{font-size:clamp(62px,18vw,92px);color:var(--top);text-shadow:var(--topshadow),0 0 30px rgba(var(--heart),.5)}
+body.her .yaytitle,body.her .resmsg{color:#8a0f27;text-shadow:0 0 14px rgba(255,244,240,.95),0 0 4px rgba(255,244,240,.9)}
+.resmsg{margin:4px 0 14px;max-width:420px;font-size:clamp(20px,5.4vw,24px);font-style:italic;line-height:1.35;color:var(--top);text-shadow:var(--topshadow)}
+#yay .wrap{justify-content:center;padding-top:40px;padding-bottom:60px}
 .textback small{display:block;margin-top:10px;font-size:15px;color:var(--top);opacity:.8;text-shadow:var(--topshadow)}
 .replay{position:absolute;left:0;right:0;bottom:max(18px,env(safe-area-inset-bottom));z-index:4;text-align:center}
 .replay button{background:none;border:0;font-family:var(--caps);font-size:11px;letter-spacing:.24em;color:var(--top);opacity:.75;cursor:pointer;padding:10px;text-shadow:var(--topshadow)}
@@ -212,18 +217,17 @@ body.him #no{background:rgba(255,255,255,.08)}
   </div>
 </section>
 
-<!-- 4. YES -->
+<!-- 4. THE ANSWER -->
 <section id="yay" class="screen">
   <img class="bg bgimg" src="" alt="">
   <div class="veil"></div>
   <div class="wrap">
-    <div class="note yaycard pop">
-    <p class="yay script">Yay!</p>
-    <p class="yesmsg" id="yesmsg"></p>
-    <div class="textback" id="textback" hidden>
-      <a class="btn btn-love" id="smsBtn" href="#">Tell <span data-k="from">Jake</span> my answer</a>
-      <small>Opens a ready-made text message</small>
-    </div>
+    <p class="yaytitle script pop" id="resTitle">Yay!</p>
+    <p class="resmsg pop" id="resMsg"></p>
+    <img class="ansimg pop d1" id="ansImg" alt="Your answer card">
+    <div class="textback pop d2">
+      <button class="btn btn-love" id="sendBtn" type="button">Send my answer</button>
+      <small id="sendHint">Sends this card to <span data-k="from">Jake</span></small>
     </div>
   </div>
   <div class="replay"><button type="button" id="again">Watch again</button></div>
@@ -236,7 +240,7 @@ body.him #no{background:rgba(255,255,255,.08)}
     her:{to:"Emma",from:"Jake",msg:"From the moment I met you, every day has felt a little brighter. You make me laugh, you make me better, and you make my heart feel at home.\nSo I have just one question for you…",q:"Will you be my Valentine?",yes:"Best answer ever! I love you ❤"},
     him:{to:"Jake",from:"Emma",msg:"You're my favorite person, my best friend and my biggest crush. I'd choose you every single day, again and again.\nSo I have just one question for you…",q:"Will you be my Valentine?",yes:"I knew you couldn't say no 😉 I love you ❤"}
   };
-  var K = {t:"t",to:"to",from:"fr",msg:"m",q:"q",yes:"y",phone:"p",music:"mu"};
+  var K = {t:"t",to:"to",from:"fr",msg:"m",q:"q",yl:"yl",nl:"nl",run:"r",yes:"y",no:"n",music:"mu"};
   function decode(str){
     str=str.replace(/-/g,'+').replace(/_/g,'/'); while(str.length%4) str+='=';
     var bin=atob(str), b=new Uint8Array(bin.length); for(var i=0;i<bin.length;i++) b[i]=bin.charCodeAt(i);
@@ -248,7 +252,7 @@ body.him #no{background:rgba(255,255,255,.08)}
   if(m){ try{ u=decode(m[1]); }catch(e){} }
   var qv=(location.search.match(/[?&]v=(him|her)/)||[])[1];
   var theme=(u.t==='him'||u.t==='her')?u.t:(qv||'her');
-  var D=Object.assign({phone:"",music:"on"}, DEF[theme]);
+  var D=Object.assign({yl:"Yes",nl:"No",run:"1",no:"Oh… okay. I still think you're amazing 💔",music:"on"}, DEF[theme]);
   for(var k in u){ if(typeof u[k]==='string' && k!=='t') D[k]=u[k]; }
   D.demo=!m; window.__VAL=D;
 
@@ -259,16 +263,9 @@ body.him #no{background:rgba(255,255,255,.08)}
   document.querySelector('.backdrop').style.backgroundImage='url('+bg+')';
   document.querySelectorAll('[data-k]').forEach(function(el){ var v=D[el.getAttribute('data-k')]; if(v) el.textContent=v; });
   document.getElementById('q').textContent=D.q||DEF[theme].q;
-  document.getElementById('yesmsg').textContent=D.yes;
-  document.getElementById('sig').textContent=D.from?('— '+D.from):'';
-  document.title=(D.to?D.to+', ':'')+'a little question for you ❤';
-  var ph=(D.phone||'').replace(/[^\d+]/g,'');
-  if(ph.length>=7){
-    var body=encodeURIComponent("YES! I'll be your Valentine ❤");
-    var sep=/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)?'&':'?';
-    document.getElementById('smsBtn').href='sms:'+ph+sep+'body='+body;
-    document.getElementById('textback').hidden=false;
-  }
+  document.getElementById('yes').textContent=D.yl||'Yes';
+  document.getElementById('no').textContent=D.nl||'No';
+  if(!D.from){ document.getElementById('sendHint').textContent='Saves this card so you can send it'; }
 })();
 </script>
 <script>
@@ -363,18 +360,77 @@ body.him #no{background:rgba(255,255,255,.08)}
     no.style.transform='scale('+Math.max(1-tries*.06,.6)+')';
   }
   var fine=window.matchMedia&&matchMedia('(hover: hover) and (pointer: fine)').matches;
-  if(fine) no.addEventListener('mouseenter',dodge);
-  no.addEventListener('touchstart',dodge,{passive:false});
-  no.addEventListener('click',dodge);
-  yes.addEventListener('click',function(){
+  var runaway=D.run!=='0';
+  if(runaway){
+    if(fine) no.addEventListener('mouseenter',dodge);
+    no.addEventListener('touchstart',dodge,{passive:false});
+    no.addEventListener('click',dodge);
+  } else {
+    no.addEventListener('click',function(){ answer(false); });
+  }
+  yes.addEventListener('click',function(){ answer(true); });
+
+  /* ---------- 4. the answer + answer card ---------- */
+  var cardBlob=null;
+  function answer(isYes){
     show('yay'); no.classList.add('gone');
-    var b=function(){ yayFx.burst(yayFx.W/2,yayFx.H*.38,90); };
-    b(); setTimeout(function(){ yayFx.burst(yayFx.W*.2,yayFx.H*.7,40); },500); setTimeout(function(){ yayFx.burst(yayFx.W*.8,yayFx.H*.7,40); },900);
+    $('resTitle').textContent=isYes?'Yay!':'Oh no…';
+    $('resMsg').textContent=isYes?D.yes:D.no;
+    $('sendBtn').textContent=D.from?('Send my answer to '+D.from):'Send my answer';
+    makeCard(isYes);
+    if(isYes){ yayFx.burst(yayFx.W/2,yayFx.H*.3,90); setTimeout(function(){ yayFx.burst(yayFx.W*.2,yayFx.H*.7,40); },500); setTimeout(function(){ yayFx.burst(yayFx.W*.8,yayFx.H*.7,40); },900); }
+    else { yayFx.parts=[]; }
+  }
+  function wrapText(g,text,x,y,maxW,lh){
+    var words=text.split(' '),line='',lines=[];
+    words.forEach(function(w){ var t=line?line+' '+w:w; if(g.measureText(t).width>maxW&&line){ lines.push(line); line=w; } else line=t; });
+    lines.push(line); lines=lines.slice(0,3);
+    lines.forEach(function(l,i){ g.fillText(l,x,y+i*lh); }); return lines.length;
+  }
+  function spaced(g,text,x,y,sp){ var w=0,i; for(i=0;i<text.length;i++) w+=g.measureText(text[i]).width+sp; w-=sp; var cx=x-w/2; for(i=0;i<text.length;i++){ g.fillText(text[i],cx+g.measureText(text[i]).width/2,y); cx+=g.measureText(text[i]).width+sp; } }
+  function drawHeart(g,x,y,s,col,broken){
+    g.save(); g.translate(x,y); g.beginPath(); g.moveTo(0,s*.3); g.bezierCurveTo(0,0,-s*.5,0,-s*.5,s*.3); g.bezierCurveTo(-s*.5,s*.6,0,s*.8,0,s); g.bezierCurveTo(0,s*.8,s*.5,s*.6,s*.5,s*.3); g.bezierCurveTo(s*.5,0,0,0,0,s*.3);
+    var gr=g.createLinearGradient(-s*.5,0,s*.5,s); gr.addColorStop(0,'#ff6b80'); gr.addColorStop(.6,'#d0102e'); gr.addColorStop(1,'#8e0c22'); g.fillStyle=gr; g.fill();
+    if(broken){ g.beginPath(); g.moveTo(0,s*.28); g.lineTo(-s*.08,s*.45); g.lineTo(s*.07,s*.58); g.lineTo(-s*.05,s*.74); g.lineTo(0,s*.98); g.lineWidth=s*.06; g.strokeStyle=getComputedStyle(document.body).getPropertyValue('--glass'); g.stroke(); }
+    g.restore();
+  }
+  function makeCard(isYes){
+    var W=1080,H=1350,c=document.createElement('canvas'); c.width=W; c.height=H; var g=c.getContext('2d');
+    var bgI=document.querySelector('#yay .bgimg'), cs=getComputedStyle(document.body);
+    var acc=cs.getPropertyValue('--acc').trim(), ink=cs.getPropertyValue('--ink').trim(), soft=cs.getPropertyValue('--soft').trim(), glass=cs.getPropertyValue('--glass').trim(), line=cs.getPropertyValue('--line').trim();
+    var fontsReady=(document.fonts&&document.fonts.load)?Promise.all([document.fonts.load('200px "Pinyon Script"'),document.fonts.load('600 40px Cinzel'),document.fonts.load('italic 48px "Cormorant Garamond"')]).catch(function(){}):Promise.resolve();
+    fontsReady.then(function(){
+      try{ var r=Math.max(W/bgI.naturalWidth,H/bgI.naturalHeight), iw=bgI.naturalWidth*r, ih=bgI.naturalHeight*r; g.drawImage(bgI,(W-iw)/2,(H-ih)/2,iw,ih); }catch(e){ g.fillStyle=cs.getPropertyValue('--bgc'); g.fillRect(0,0,W,H); }
+      g.fillStyle=glass; g.beginPath(); if(g.roundRect) g.roundRect(120,170,840,1010,18); else g.rect(120,170,840,1010); g.fill();
+      g.strokeStyle=line; g.lineWidth=3; g.strokeRect(144,194,792,962);
+      g.textAlign='center'; g.textBaseline='alphabetic';
+      g.fillStyle=acc; g.font='600 40px Cinzel, Georgia, serif'; spaced(g,((D.to||'')+' said').toUpperCase(),540,330,9);
+      var lab=isYes?(D.yl||'Yes'):(D.nl||'No'); if(isYes&&!/[!?.…]$/.test(lab)) lab+='!';
+      var fs=240; g.font=fs+'px "Pinyon Script", cursive'; while(g.measureText(lab).width>720&&fs>90){ fs-=10; g.font=fs+'px "Pinyon Script", cursive'; }
+      g.fillStyle=isYes?acc:soft; g.fillText(lab,540,560);
+      drawHeart(g,540,665,105,acc,!isYes);
+      g.fillStyle=ink; g.font='italic 46px "Cormorant Garamond", Georgia, serif';
+      var n=wrapText(g,'to “'+(D.q||'')+'”',540,870,700,58);
+      g.fillStyle=soft; g.font='600 26px Cinzel, Georgia, serif';
+      var d=new Intl.DateTimeFormat('en-US',{month:'long',day:'numeric',year:'numeric'}).format(new Date());
+      spaced(g,d.toUpperCase(),540,1090,6);
+      if(D.from){ g.fillStyle=acc; g.font='72px "Pinyon Script", cursive'; g.fillText('for '+D.from,540,1020); }
+      $('ansImg').src=c.toDataURL('image/jpeg',.9);
+      c.toBlob(function(b){ cardBlob=b; },'image/jpeg',.92);
+    });
+  }
+  $('sendBtn').addEventListener('click',function(){
+    if(!cardBlob) return;
+    var name=((D.to||'my')+'-answer.jpg').replace(/[^\w.-]+/g,'-');
+    var file=null; try{ file=new File([cardBlob],name,{type:'image/jpeg'}); }catch(e){}
+    var text=(D.to?D.to+"'s":'My')+' answer ❤';
+    if(file && navigator.canShare && navigator.canShare({files:[file]})){ navigator.share({files:[file],text:text}).catch(function(){}); return; }
+    var a=document.createElement('a'); a.href=URL.createObjectURL(cardBlob); a.download=name; document.body.appendChild(a); a.click(); a.remove();
   });
 
   /* ---------- watch again ---------- */
   $('again').addEventListener('click',function(){
-    tries=0; no.className='btn'; no.textContent='No'; no.removeAttribute('style'); yes.style.transform=''; tease.classList.remove('in');
+    tries=0; no.className='btn'; no.textContent=D.nl||'No'; if(!yayFx.parts.length) for(var i=0;i<16;i++) yayFx.parts.push(yayFx.mk(true)); no.removeAttribute('style'); yes.style.transform=''; tease.classList.remove('in');
     ti=0; done=false; typed.textContent=''; $('sig').classList.remove('in'); $('skip').style.visibility=''; $('toAsk').classList.remove('in');
     intro.className='screen'; flash.classList.remove('on'); opened=false; show('intro');
   });

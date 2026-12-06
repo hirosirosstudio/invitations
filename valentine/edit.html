@@ -106,16 +106,26 @@ textarea{min-height:150px;resize:vertical}
         <h2><span class="n">3</span>The question</h2>
         <label>Your question<input data-f="q" maxlength="60"></label>
         <p class="hint">Keep it or write your own, e.g. “Will you be my girlfriend?” or “Will you go on a date with me?”</p>
-        <label>Message after they press YES<input data-f="yes" maxlength="90"></label>
+        <div class="grid2">
+          <label>YES button text<input data-f="yl" maxlength="16" placeholder="Yes"></label>
+          <label>NO button text<input data-f="nl" maxlength="16" placeholder="No"></label>
+        </div>
+        <p class="hint">Make them yours, e.g. “Yeap” / “Nope” or “Of course!” / “Never”.</p>
+        <label style="display:flex;align-items:center;gap:10px;margin:4px 0 6px;color:var(--ink);font-size:15px"><input type="checkbox" id="runBox" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#e2425a"> The NO button runs away (they can only say yes 😉)</label>
+        <p class="hint" style="margin-top:6px">Untick this if you want them to be able to really press NO.</p>
       </section>
       <section class="panel">
-        <h2><span class="n">4</span>Extras</h2>
-        <label>Your mobile number (optional)<input data-f="phone" inputmode="tel" maxlength="20" placeholder="+1 555 123 4567"></label>
-        <p class="hint">If you add it, the YES screen shows a button that opens a ready-made “YES! ❤” text message to you. Leave empty to hide the button.</p>
+        <h2><span class="n">4</span>Their answer</h2>
+        <p class="hint" style="margin:0 0 12px">When they answer, they see a card with their answer and a button to send that card back to you.</p>
+        <label>Message after they say YES<input data-f="yes" maxlength="90"></label>
+        <label id="noWrap">Message after they say NO<input data-f="no" maxlength="90"></label>
+      </section>
+      <section class="panel">
+        <h2><span class="n">5</span>Music</h2>
         <label style="display:flex;align-items:center;gap:10px;margin:4px 0 0;color:var(--ink);font-size:15px"><input type="checkbox" id="musicBox" style="width:22px;height:22px;min-height:0;margin:0;accent-color:#e2425a"> Play soft romantic music when the envelope opens</label>
       </section>
       <section class="panel">
-        <h2><span class="n">5</span>Create your link</h2>
+        <h2><span class="n">6</span>Create your link</h2>
         <div class="warn">Check everything in the preview first. If you change something later you'll get a <b>new</b> link.</div>
         <div class="actions"><button class="btn-love" id="make" type="button">Create my link</button></div>
         <p style="margin-top:14px;font-size:13px;opacity:.75">Your words are saved only in this browser, on this device. <button type="button" id="startOver" style="background:none;border:0;padding:0;min-height:0;color:inherit;text-decoration:underline;font:inherit;cursor:pointer">Start over with the sample</button></p>
@@ -147,10 +157,10 @@ textarea{min-height:150px;resize:vertical}
   /* SHA-256 of the access codes (upper-case): one per version */
   const CODES = {"b89406c9cae42f6de233e4e2342ff11204c96b12f781f8f47f1add3b2446ce27":"her","edf6e094e289caa5e46320404f42405f85b2c1c4d76556e66e7ef5de8274cd04":"him"};
   const DEF = {
-    her:{to:"Emma",from:"Jake",msg:"From the moment I met you, every day has felt a little brighter. You make me laugh, you make me better, and you make my heart feel at home.\nSo I have just one question for you…",q:"Will you be my Valentine?",yes:"Best answer ever! I love you ❤",phone:"",music:"on"},
-    him:{to:"Jake",from:"Emma",msg:"You're my favorite person, my best friend and my biggest crush. I'd choose you every single day, again and again.\nSo I have just one question for you…",q:"Will you be my Valentine?",yes:"I knew you couldn't say no 😉 I love you ❤",phone:"",music:"on"}
+    her:{to:"Emma",from:"Jake",msg:"From the moment I met you, every day has felt a little brighter. You make me laugh, you make me better, and you make my heart feel at home.\nSo I have just one question for you…",q:"Will you be my Valentine?",yes:"Best answer ever! I love you ❤",yl:"Yes",nl:"No",run:"1",no:"Oh… okay. I still think you're amazing 💔",music:"on"},
+    him:{to:"Jake",from:"Emma",msg:"You're my favorite person, my best friend and my biggest crush. I'd choose you every single day, again and again.\nSo I have just one question for you…",q:"Will you be my Valentine?",yes:"I knew you couldn't say no 😉 I love you ❤",yl:"Yes",nl:"No",run:"1",no:"Oh… okay. I still think you're amazing 💔",music:"on"}
   };
-  const K = {t:"t",to:"to",from:"fr",msg:"m",q:"q",yes:"y",phone:"p",music:"mu"};
+  const K = {t:"t",to:"to",from:"fr",msg:"m",q:"q",yl:"yl",nl:"nl",run:"r",yes:"y",no:"n",music:"mu"};
   const base = location.href.replace(/[#?].*$/,'').replace(/edit\.html$/,'');
   const $ = id => document.getElementById(id);
   const pack = o => { const r={}; for(const k in K) if(o[k]!==undefined && o[k]!=='') r[K[k]]=o[k]; return r; };
@@ -162,7 +172,7 @@ textarea{min-height:150px;resize:vertical}
   const toast = m => { const t=$('toast'); t.textContent=m; t.classList.add('on'); clearTimeout(toast.t); toast.t=setTimeout(()=>t.classList.remove('on'),1800); };
 
   let theme='her', data={};
-  const inputs=document.querySelectorAll('[data-f]'), mb=$('musicBox');
+  const inputs=document.querySelectorAll('[data-f]'), mb=$('musicBox'), rb=$('runBox');
   function load(){
     data=Object.assign({t:theme}, DEF[theme]);
     const m=location.hash.match(/[#&]d=([^&]+)/);
@@ -170,16 +180,16 @@ textarea{min-height:150px;resize:vertical}
     else { const s=store.get('val-draft-'+theme); if(s){ try{ Object.assign(data, JSON.parse(s)); }catch(e){} } }
     data.t=theme;
     inputs.forEach(el=>{ el.value=data[el.dataset.f]||''; });
-    mb.checked=data.music!=='off';
+    mb.checked=data.music!=='off'; rb.checked=data.run!=='0'; $('noWrap').style.display=rb.checked?'none':'';
     $('badge').textContent = theme==='him' ? 'For Him' : 'For Her';
     count();
   }
   function count(){ const v=document.querySelector('[data-f=msg]').value.length; $('cnt').textContent=v+' / 600'; }
-  function collect(){ inputs.forEach(el=>{ data[el.dataset.f]=el.value.trim(); }); data.music=mb.checked?'on':'off'; data.t=theme; store.set('val-draft-'+theme, JSON.stringify(data)); }
+  function collect(){ inputs.forEach(el=>{ data[el.dataset.f]=el.value.trim(); }); data.music=mb.checked?'on':'off'; data.run=rb.checked?'1':'0'; $('noWrap').style.display=rb.checked?'none':''; data.t=theme; store.set('val-draft-'+theme, JSON.stringify(data)); }
   let pvTimer;
   function preview(){ $('pv').src = base+'index.html?r='+Date.now()+'#p=1&d='+enc(data); }
   function onInput(){ collect(); count(); $('result').style.display='none'; clearTimeout(pvTimer); pvTimer=setTimeout(preview,700); }
-  inputs.forEach(el=>el.addEventListener('input',onInput)); mb.addEventListener('change',onInput);
+  inputs.forEach(el=>el.addEventListener('input',onInput)); mb.addEventListener('change',onInput); rb.addEventListener('change',onInput);
   $('replay').addEventListener('click',preview);
   $('pvOpen').addEventListener('click',()=>{ collect(); preview(); document.body.classList.add('pv-open'); });
   $('pvClose').addEventListener('click',()=>document.body.classList.remove('pv-open'));

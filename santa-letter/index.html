@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Letter from Santa · Personalize &amp; Download · hirosiros studio</title>
+<style>
+@font-face{font-family:Fell;src:url(fonts/im-fell-english-latin-400-normal.woff2)}
+@font-face{font-family:Pinyon;src:url(fonts/pinyon-script-latin-400-normal.woff2)}
+@font-face{font-family:GV;src:url(fonts/great-vibes-latin-400-normal.woff2)}
+@font-face{font-family:Apple;src:url(fonts/homemade-apple-latin-400-normal.woff2)}
+@font-face{font-family:Fredoka;src:url(fonts/fredoka-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Fredoka;src:url(fonts/fredoka-latin-600-normal.woff2);font-weight:600}
+@font-face{font-family:MoC;src:url(fonts/mountains-of-christmas-latin-700-normal.woff2)}
+@font-face{font-family:PF;src:url(fonts/playfair-display-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:PF;src:url(fonts/playfair-display-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Cinzel;src:url(fonts/cinzel-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Cinzel;src:url(fonts/cinzel-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Corm;src:url(fonts/cormorant-garamond-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Corm;src:url(fonts/cormorant-garamond-latin-700-normal.woff2);font-weight:700}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-400-normal.woff2);font-weight:400}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-700-normal.woff2);font-weight:700}
+:root{--red:#9E1B2F;--green:#1F4D3A;--gold:#C9A24B;--cream:#FBF6EC;--ink:#2B2420}
+*{box-sizing:border-box}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#f4efe6}
+header.top{background:radial-gradient(ellipse at 50% 0%,#B8283C,#7a1424);color:#fff;text-align:center;padding:22px 16px 18px}
+header.top .k{font-family:Cinzel;letter-spacing:.3em;font-size:12px;color:#F3D58A}
+header.top h1{font-family:GV;font-weight:400;font-size:46px;margin:2px 0 0;line-height:1.1}
+header.top p{margin:6px 0 0;font-size:14px;opacity:.9}
+.wrap{display:grid;grid-template-columns:400px 1fr;gap:22px;max-width:1400px;margin:0 auto;padding:22px}
+@media(max-width:900px){.wrap{grid-template-columns:1fr;padding:12px}}
+.panel{background:#fff;border-radius:16px;box-shadow:0 6px 24px rgba(0,0,0,.08);padding:18px;align-self:start}
+@media(min-width:901px){.panel{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow:auto}}
+.panel h2{font-family:PF;font-size:17px;color:var(--green);margin:18px 0 8px;padding-top:12px;border-top:1px solid #eee}
+.panel h2:first-child{border-top:0;padding-top:0;margin-top:0}
+label{display:block;font-size:13px;font-weight:700;margin:10px 0 4px}
+input[type=text],input[type=number],textarea,select{width:100%;padding:9px 11px;border:1.5px solid #e2d9c8;border-radius:10px;font:inherit;font-size:15px;background:#fffdf8}
+textarea{min-height:190px;line-height:1.45;resize:vertical}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.chip{border:1.5px solid #e2d9c8;border-radius:20px;padding:6px 11px;font-size:13px;cursor:pointer;background:#fffdf8;user-select:none}
+.chip.on{background:var(--red);color:#fff;border-color:var(--red)}
+.designs{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.designs div{border:2px solid #e2d9c8;border-radius:10px;overflow:hidden;cursor:pointer;text-align:center;font-size:12px;padding-bottom:4px;background:#fffdf8}
+.designs div.on{border-color:var(--red);box-shadow:0 0 0 2px rgba(158,27,47,.2)}
+.designs img{width:100%;display:block;aspect-ratio:3/4;object-fit:cover}
+.checks label{display:flex;align-items:center;gap:8px;font-weight:400;margin:6px 0}
+.hint{font-size:12px;color:#8a817a;margin-top:4px}
+.btns{display:flex;gap:10px;margin-top:18px;position:sticky;bottom:0;background:#fff;padding:10px 0 2px}
+button{border:0;border-radius:12px;padding:13px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.primary{background:var(--red);color:#fff;flex:2}.secondary{background:var(--cream);color:var(--ink);flex:1;border:1.5px solid #e2d9c8}
+button:disabled{opacity:.6;cursor:wait}
+.preview{display:flex;flex-direction:column;align-items:center;gap:22px;padding-bottom:40px}
+.pv{position:relative;box-shadow:0 10px 30px rgba(0,0,0,.18);background:#fff}
+.pv>.page{transform-origin:0 0;position:absolute;left:0;top:0}
+.pvlabel{font-family:Cinzel;font-size:12px;letter-spacing:.2em;color:#8a817a;margin-bottom:-14px}
+footer{text-align:center;font-size:12px;color:#8a817a;padding:20px}
+#busy{position:fixed;inset:0;background:rgba(43,36,32,.6);display:none;align-items:center;justify-content:center;z-index:99;color:#fff;font-size:18px;text-align:center}
+/* ---------- printable pages ---------- */
+.page{position:relative;overflow:hidden;background:#fff}
+.page .bg{position:absolute;inset:0;width:100%;height:100%}
+.letter .box{position:absolute;overflow:hidden;line-height:1.42}
+.letter .hdr{text-align:center;letter-spacing:.18em;font-size:.62em;margin-bottom:.9em;opacity:.85}
+.letter .date{text-align:right;margin-bottom:.4em;font-size:.92em}
+.letter .body{white-space:pre-line}
+.letter .dear{margin-bottom:.35em;line-height:1.15}
+.letter .close{margin-top:.8em}
+.letter .sig{line-height:1;margin-top:2px}
+.letter .ps{margin-top:.7em;font-style:italic;font-size:.95em}
+.d-vintage .box{font-family:Fell;color:#4a2c1a}
+.d-vintage .hdr{font-family:Cinzel;color:#8b1a1a}
+.d-vintage .dear{font-family:Pinyon;font-size:1.85em;color:#8b1a1a}
+.d-vintage .sig{font-family:Pinyon;font-size:2.9em;color:#8b1a1a}
+.d-classic .box{font-family:Corm;color:#3b2a1f}
+.d-classic .hdr{font-family:Cinzel;color:#9E1B2F}
+.d-classic .dear{font-family:GV;font-size:2.1em;color:#9E1B2F}
+.d-classic .sig{font-family:GV;font-size:3.1em;color:#9E1B2F}
+.d-kids .box{font-family:Fredoka;color:#28354f}
+.d-kids .hdr{font-family:Fredoka;font-weight:600;color:#C8344B}
+.d-kids .dear{font-family:MoC;font-size:2.1em;color:#C8344B}
+.d-kids .sig{font-family:Apple;font-size:1.7em;color:#C8344B;margin-top:.3em}
+.cert .t{position:absolute;left:0;right:0;text-align:center}
+.env svg{position:absolute;inset:0}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="k">HIROSIROS STUDIO · NORTH POLE MAIL</div>
+  <h1>Letter from Santa</h1>
+  <p>Fill in the details, watch the preview update, then download your PDF and print.</p>
+</header>
+<div class="wrap">
+  <div class="panel" id="panel">
+    <h2>1 · Basics</h2>
+    <div class="row">
+      <div><label>Language</label><select id="lang"><option value="en">English</option><option value="es">Español</option><option value="fr">Français</option></select></div>
+      <div><label>Paper size</label><select id="size"><option value="letter">US Letter</option><option value="a4">A4</option></select></div>
+    </div>
+    <label>Letter design</label>
+    <div class="designs" id="designs">
+      <div data-v="vintage" class="on"><img src="img/paper_vintage_letter.jpg" alt="">Vintage</div>
+      <div data-v="classic"><img src="img/paper_classic_letter.jpg" alt="">Classic</div>
+      <div data-v="kids"><img src="img/paper_kids_letter.jpg" alt="">Cute</div>
+    </div>
+    <h2>2 · About the child</h2>
+    <div class="row">
+      <div style="flex:2"><label>First name</label><input type="text" id="name" value="Emma" maxlength="30"></div>
+      <div><label>Age</label><input type="number" id="age" value="6" min="1" max="17"></div>
+    </div>
+    <div class="row">
+      <div><label>Boy / girl</label><select id="gender"><option value="2">Prefer not to say</option><option value="0">Boy</option><option value="1">Girl</option></select></div>
+      <div><label>Town or city</label><input type="text" id="town" value="" placeholder="e.g. Boston"></div>
+    </div>
+    <div class="hint">Boy/girl only changes the greeting in Spanish and French.</div>
+    <label>Pet's name (optional)</label><input type="text" id="pet" placeholder="e.g. Biscuit">
+    <label>What did they do well this year?</label>
+    <div class="chips" id="deeds"></div>
+    <input type="text" id="deedx" placeholder="Add your own (e.g. learned to ride a bike)" style="margin-top:8px">
+    <label>What did they wish for? (optional)</label><input type="text" id="wish" placeholder="e.g. a red bicycle">
+    <h2>3 · Santa's letter</h2>
+    <label>Message style</label>
+    <div class="chips" id="styles"></div>
+    <label>Letter text <span style="font-weight:400;color:#8a817a">(edit freely)</span></label>
+    <textarea id="body"></textarea>
+    <div class="hint">Changing the answers above rewrites this text. Edit it last.</div>
+    <div class="row">
+      <div><label>Closing line</label><input type="text" id="close"></div>
+      <div><label>Date</label><input type="text" id="date"></div>
+    </div>
+    <label>P.S.</label><select id="ps"></select>
+    <input type="text" id="psx" placeholder="…or write your own P.S." style="margin-top:8px">
+    <h2>4 · Extras</h2>
+    <label>Certificate reason</label><textarea id="reason" style="min-height:70px"></textarea>
+    <label>Envelope address (optional)</label>
+    <input type="text" id="a1" placeholder="Street and number"><input type="text" id="a2" placeholder="Town, postcode" style="margin-top:6px">
+    <label>Names on the gift tags</label><input type="text" id="tagnames" placeholder="Emma, Leo, Mia">
+    <div class="hint">Separate several names with commas. The 8 tags repeat the names in turn.</div>
+    <label style="margin-top:14px">Include in my PDF</label>
+    <div class="checks">
+      <label><input type="checkbox" id="i_letter" checked> Letter from Santa</label>
+      <label><input type="checkbox" id="i_cert" checked> Nice List Certificate</label>
+      <label><input type="checkbox" id="i_env" checked> North Pole envelope</label>
+      <label><input type="checkbox" id="i_tags" checked> "From Santa" gift tags</label>
+    </div>
+    <div class="btns"><button class="primary" id="dl">Download PDF</button><button class="secondary" id="pr">Print</button></div>
+    <div class="hint">For siblings: change the name and download again. Print at 100% / Actual size.</div>
+  </div>
+  <div class="preview" id="preview"></div>
+</div>
+<footer>© 2026 hirosiros studio · For personal use only · Thank you for supporting a small shop!</footer>
+<div id="busy"><div>Creating your PDF…<br><small>This can take up to 30 seconds on phones.</small></div></div>
+<div id="offscreen" style="position:fixed;left:-20000px;top:0"></div>
+<script src="texts.js"></script>
+<script src="lib/html2canvas.min.js"></script>
+<script src="lib/jspdf.umd.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

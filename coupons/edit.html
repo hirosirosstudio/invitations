@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Create Your Coupon Book</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+:root{--cream:#f8f1e4;--paper:#fffaf1;--sage:#8a9a7b;--burgundy:#7a1f2b;--gold:#c9a24a;--ink:#3b2a22}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Cormorant Garamond',Georgia,serif;background:var(--cream);color:var(--ink);font-size:18px;padding:30px 16px 60px}
+.wrap{max-width:640px;margin:0 auto}
+h1{font-family:'Great Vibes',cursive;font-weight:400;color:var(--burgundy);font-size:3rem;text-align:center}
+.lead{text-align:center;margin:4px 0 26px}
+.panel{background:var(--paper);border:1px solid var(--gold);border-radius:12px;padding:22px;margin-bottom:18px}
+.panel h2{font-size:1.25rem;margin-bottom:12px;color:var(--burgundy)}
+label{display:block;font-weight:700;font-size:.95rem;margin:12px 0 4px}
+label:first-of-type{margin-top:0}
+input,textarea,select{width:100%;font-family:inherit;font-size:1.05rem;padding:10px 12px;border:1px solid #d9c9a8;border-radius:8px;background:#fff;color:var(--ink)}
+textarea{min-height:90px;resize:vertical}
+.hint{font-size:.85rem;opacity:.7;margin-top:3px}
+.row{display:flex;gap:8px;align-items:center}
+.row select{flex:1}
+.coupon-row{border:1px dashed var(--gold);border-radius:10px;padding:12px;margin-bottom:10px;position:relative}
+.coupon-row .num{font-size:.75rem;letter-spacing:.2em;font-weight:700;color:var(--sage);margin-bottom:6px}
+.coupon-row input{margin-bottom:6px}
+.coupon-row .del{position:absolute;right:8px;top:6px;background:none;border:none;font-size:1.4rem;color:var(--burgundy);cursor:pointer;line-height:1}
+.btn{font-family:inherit;font-size:1.05rem;font-weight:700;background:var(--burgundy);color:#fff;border:none;border-radius:40px;padding:12px 26px;cursor:pointer}
+.btn.ghost{background:transparent;color:var(--burgundy);border:2px solid var(--burgundy)}
+.btn.small{padding:8px 16px;font-size:.95rem}
+.center{text-align:center}
+#result{display:none}
+#result input{margin:10px 0}
+.actions{display:flex;gap:10px;flex-wrap:wrap;justify-content:center}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:30px;opacity:0;transition:opacity .3s;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>Create Your Coupon Book</h1>
+  <p class="lead">Fill in the details, then tap <b>Create my link</b>. Send the link to your loved one — they can open and redeem each coupon on their phone.</p>
+
+  <div class="panel">
+    <h2>1 · The details</h2>
+    <label for="to">Recipient's name</label>
+    <input id="to" maxlength="30" placeholder="e.g. Emma">
+    <label for="from">Your name</label>
+    <input id="from" maxlength="30" placeholder="e.g. Jake">
+    <label for="title">Coupon book title</label>
+    <input id="title" maxlength="40" value="Christmas Coupons">
+    <label for="msg">Your message <span style="font-weight:400">(optional)</span></label>
+    <textarea id="msg" maxlength="400" placeholder="Merry Christmas, my love! Here are a few little gifts you can use anytime…"></textarea>
+    <p class="hint">Max 400 characters.</p>
+  </div>
+
+  <div class="panel">
+    <h2>2 · Your coupons</h2>
+    <label for="preset">Start with ready-made ideas (you can edit them)</label>
+    <div class="row">
+      <select id="preset">
+        <option value="her">For Her</option>
+        <option value="him">For Him</option>
+        <option value="kids">For Kids</option>
+        <option value="family">For Family &amp; Friends</option>
+        <option value="blank">Blank — write my own</option>
+      </select>
+      <button class="btn small ghost" id="loadPreset" type="button">Load</button>
+    </div>
+    <p class="hint">Loading ideas replaces the coupons below.</p>
+    <div id="list" style="margin-top:16px"></div>
+    <div class="center"><button class="btn small ghost" id="add" type="button">+ Add a coupon</button></div>
+    <p class="hint center" id="count"></p>
+  </div>
+
+  <div class="center"><button class="btn" id="make" type="button">Create my link</button></div>
+
+  <div class="panel" id="result" style="margin-top:18px">
+    <h2>Your coupon link is ready! 🎁</h2>
+    <p>Send this link to your loved one by text, email or message:</p>
+    <input id="link" readonly>
+    <div class="actions">
+      <button class="btn small" id="copy" type="button">Copy link</button>
+      <button class="btn small ghost" id="preview" type="button">Preview</button>
+    </div>
+    <p class="hint" style="margin-top:12px">Tip: bookmark this page — your coupons are saved in its address, so you can come back and edit them later. Anyone with the link can open the coupons, so share it only with your recipient.</p>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+var MAX=12;
+var PRESETS={
+  her:[["Breakfast in Bed","Coffee, pancakes and absolutely no rushing."],["Movie Night of Your Choice","You pick the film, I bring the snacks — no complaints."],["A Day Off From Dishes","I'll take care of every single one."],["20-Minute Back Massage","With candles and your favorite playlist."],["Date Night Planned by Me","You just show up — I'll handle the rest."],["Sleep-In Morning","I'll handle the morning, you stay in bed."],["You Win the Next Argument","No questions asked."],["Unlimited Hugs","Valid anytime, anywhere."]],
+  him:[["A Whole Game, No Interruptions","Your game, your couch — I won't say a word."],["Your Favorite Dinner","Cooked by me, served to you."],["20-Minute Back Massage","Redeem after a long day."],["Sleep-In Pass","Stay in bed as long as you like."],["Snack Platter for Game Night","Loaded with all your favorites."],["You Pick the Takeout","Any place, any night."],["A Day Off From Chores","I'll cover your list today."],["You Win the Next Argument","No questions asked."]],
+  kids:[["Stay Up 30 Minutes Later","Valid on any weekend night."],["Pick Tonight's Dinner","Anything you like (within reason!)."],["An Extra Bedtime Story","Or two, if you're very sleepy."],["Pillow Fort Night","We build it together and sleep inside."],["Ice Cream Trip","Your choice of flavor and toppings."],["Skip One Chore","Hand this coupon over and you're free."],["Movie & Popcorn Night","You choose the movie."],["Yes Day (Mini Edition)","One hour where the answer is YES."]],
+  family:[["Homemade Dinner Together","I cook, you relax."],["Coffee Date on Me","Your favorite café, my treat."],["Baking Afternoon","Cookies, cake or anything you crave."],["Movie Night In","Blankets, snacks and a film of your choice."],["A Helping Hand","An afternoon of help with anything you need."],["A Walk & Talk","Just the two of us, phones away."]],
+  blank:[["",""],["",""],["",""],["",""],["",""],["",""]]
+};
+function $(id){return document.getElementById(id)}
+function enc(o){var b=new TextEncoder().encode(JSON.stringify(o));var s='';for(var i=0;i<b.length;i++)s+=String.fromCharCode(b[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function dec(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';var bin=atob(str);var b=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)b[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(b))}
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},2500)}
+
+function addRow(t,d){
+  var list=$('list');if(list.children.length>=MAX){toast('You can add up to '+MAX+' coupons');return}
+  var div=document.createElement('div');div.className='coupon-row';
+  div.innerHTML='<div class="num"></div><button class="del" type="button" aria-label="Remove">×</button><input class="ct" maxlength="40" placeholder="Coupon title (e.g. Breakfast in Bed)"><input class="cd" maxlength="90" placeholder="Short description (optional)">';
+  div.querySelector('.ct').value=t||'';div.querySelector('.cd').value=d||'';
+  div.querySelector('.del').onclick=function(){div.remove();renumber()};
+  list.appendChild(div);renumber();
+}
+function renumber(){var rows=$('list').children;for(var i=0;i<rows.length;i++)rows[i].querySelector('.num').textContent='COUPON NO. '+(i<9?'0':'')+(i+1);$('count').textContent=rows.length+' of '+MAX+' coupons'}
+function loadPreset(k){$('list').innerHTML='';PRESETS[k].forEach(function(c){addRow(c[0],c[1])})}
+
+$('loadPreset').onclick=function(){loadPreset($('preset').value)};
+$('add').onclick=function(){addRow('','')};
+
+function collect(){
+  var c=[];Array.prototype.forEach.call($('list').children,function(r){var t=r.querySelector('.ct').value.trim(),d=r.querySelector('.cd').value.trim();if(t)c.push(d?[t,d]:[t])});
+  return {v:1,t:$('to').value.trim(),f:$('from').value.trim(),h:$('title').value.trim()||'Christmas Coupons',m:$('msg').value.trim(),c:c};
+}
+$('make').onclick=function(){
+  var o=collect();
+  if(!o.t){toast("Please add the recipient's name");$('to').focus();return}
+  if(!o.f){toast('Please add your name');$('from').focus();return}
+  if(!o.c.length){toast('Please add at least one coupon');return}
+  var d=enc(o);
+  var url=new URL('./',location.href).href+'#d='+d;
+  try{history.replaceState(null,'','#d='+d)}catch(e){}
+  $('link').value=url;$('result').style.display='block';
+  $('result').scrollIntoView({behavior:'smooth'});
+};
+$('copy').onclick=function(){
+  var v=$('link').value;
+  if(navigator.clipboard){navigator.clipboard.writeText(v).then(function(){toast('Link copied! 🎄')},function(){$('link').select();toast('Select the link and copy it')})}
+  else{$('link').select();toast('Select the link and copy it')}
+};
+$('preview').onclick=function(){window.open($('link').value,'_blank')};
+
+// load saved coupons from the address, or start with "For Her"
+(function(){
+  var m=location.hash.match(/d=([^&]+)/);
+  if(m){try{var o=dec(m[1]);$('to').value=o.t||'';$('from').value=o.f||'';$('title').value=o.h||'Christmas Coupons';$('msg').value=o.m||'';$('list').innerHTML='';o.c.forEach(function(c){addRow(c[0],c[1])});return}catch(e){}}
+  loadPreset('her');
+})();
+</script>
+</body>
+</html>

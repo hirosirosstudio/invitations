@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Your Christmas Coupons</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;600;700&family=Great+Vibes&display=swap" rel="stylesheet">
+<style>
+/* ===== DESIGN SETTINGS — change colors here ===== */
+:root{
+  --cream:#f8f1e4;      /* page background */
+  --paper:#fffaf1;      /* coupon/card color */
+  --kraft:#b9895a;
+  --sage:#8a9a7b;
+  --burgundy:#7a1f2b;   /* buttons, stamp */
+  --gold:#c9a24a;       /* borders, details */
+  --ink:#3b2a22;        /* text */
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100%}
+body{font-family:'Cormorant Garamond',Georgia,serif;color:var(--ink);background:var(--cream);overflow-x:hidden;font-size:18px}
+.screen{display:none;min-height:100vh;padding:36px 18px 60px;align-items:center;justify-content:center;flex-direction:column;text-align:center;position:relative;z-index:2}
+.screen.active{display:flex;animation:fade .6s ease}
+@keyframes fade{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+.script{font-family:'Great Vibes',cursive;font-weight:400;color:var(--burgundy);line-height:1.1}
+.eyebrow{text-transform:uppercase;letter-spacing:.25em;font-size:.8rem;color:var(--sage);font-weight:700}
+.btn{font-family:inherit;font-size:1.05rem;font-weight:700;letter-spacing:.06em;background:var(--burgundy);color:#fff;border:none;border-radius:40px;padding:14px 30px;cursor:pointer;box-shadow:0 6px 18px rgba(122,31,43,.25);transition:transform .15s}
+.btn:active{transform:scale(.96)}
+.btn.ghost{background:transparent;color:var(--burgundy);box-shadow:none;border:2px solid var(--burgundy)}
+/* snow */
+body:before{content:"";position:fixed;inset:0;z-index:0;background:var(--bg-image,none) center/cover no-repeat;pointer-events:none}
+#snow{position:fixed;inset:0;pointer-events:none;z-index:1;overflow:hidden}
+#snow span{position:absolute;top:-10px;background:#fff;border-radius:50%;opacity:.85;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh)}}
+/* cover */
+.name{font-size:3.4rem;margin:6px 0 22px}
+.cover-art{width:min(300px,78vw);aspect-ratio:1;margin-bottom:28px;display:flex;align-items:center;justify-content:center}
+.cover-art img{max-width:100%;max-height:100%;display:none;filter:drop-shadow(0 10px 20px rgba(0,0,0,.15))}
+.cover-art.has-img img{display:block}
+.cover-art.has-img .envelope{display:none}
+.envelope{width:100%;height:68%;background:var(--paper);border:2px solid var(--gold);border-radius:8px;position:relative;box-shadow:0 12px 30px rgba(59,42,34,.15)}
+.envelope:before{content:"";position:absolute;inset:0;background:linear-gradient(to bottom right,transparent 49.5%,var(--gold) 50%,transparent 50.5%),linear-gradient(to bottom left,transparent 49.5%,var(--gold) 50%,transparent 50.5%);background-size:100% 100%;opacity:.5}
+.seal{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:64px;height:64px;border-radius:50%;background:var(--burgundy);color:#fff;display:flex;align-items:center;justify-content:center;font-family:'Great Vibes',cursive;font-size:2.1rem;box-shadow:0 4px 10px rgba(0,0,0,.25)}
+/* letter */
+.letter{background:var(--paper);background-image:var(--letter-image,none);background-size:cover;background-position:center;max-width:460px;width:100%;padding:40px 30px;border-radius:10px;border:1px solid var(--gold);box-shadow:0 14px 34px rgba(59,42,34,.15)}
+.letter h2{font-size:2.6rem;margin:4px 0 18px}
+.letter p.msg{font-size:1.2rem;line-height:1.6;white-space:pre-wrap;margin-bottom:28px}
+/* book */
+.book{justify-content:flex-start;padding-top:130px}
+.book h1{font-size:3rem;margin-top:4px}
+.sub{margin:6px 0 26px;font-size:1.05rem}
+.banner{background:var(--paper);border:2px solid var(--gold);border-radius:10px;padding:14px 20px;margin:4px 0 22px;font-size:1.15rem;font-weight:600;max-width:460px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:18px;width:100%;max-width:860px}
+.coupon{font-family:inherit;color:var(--ink);text-align:center;position:relative;cursor:pointer;border:none;background:var(--paper);background-image:var(--coupon-image,none);background-size:cover;background-position:center;padding:26px 30px 22px;min-height:150px;display:flex;flex-direction:column;justify-content:center;gap:6px;
+  -webkit-mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  mask:radial-gradient(circle 12px at 0 50%,#0000 98%,#000) left/51% 100% no-repeat,radial-gradient(circle 12px at 100% 50%,#0000 98%,#000) right/51% 100% no-repeat;
+  filter:drop-shadow(0 6px 12px rgba(59,42,34,.12));transition:transform .15s}
+.coupon:after{content:"";position:absolute;inset:9px 20px;border:1.5px dashed var(--gold);border-radius:4px;pointer-events:none}
+.coupon:hover{transform:translateY(-2px)}
+.coupon .no{font-size:.75rem;letter-spacing:.25em;color:var(--sage);font-weight:700}
+.coupon .ct{font-size:1.35rem;font-weight:700;line-height:1.2}
+.coupon .cd{font-size:1rem;line-height:1.35;opacity:.85}
+.coupon.redeemed .ct,.coupon.redeemed .cd{opacity:.45}
+.stamp{position:absolute;right:14px;top:14px;transform:rotate(-14deg) scale(1.6);opacity:0;border:3px solid var(--burgundy);color:var(--burgundy);font-weight:700;letter-spacing:.12em;font-size:.85rem;padding:4px 10px;border-radius:6px;background:rgba(255,250,241,.8);display:flex;flex-direction:column;line-height:1.1;transition:all .35s cubic-bezier(.3,1.6,.5,1);pointer-events:none;z-index:2}
+.stamp small{font-size:.7rem;letter-spacing:.05em}
+.redeemed .stamp{opacity:1;transform:rotate(-14deg) scale(1)}
+body.img-stamp .stamp{border:none;background:var(--stamp-image) center/contain no-repeat;color:transparent;width:92px;height:92px;padding:0;right:10px;top:8px}
+body.img-stamp .stamp small{display:none}
+.grid .coupon .stamp{width:64px!important;height:64px!important;right:22px!important;top:12px!important}
+.coupon .no b{color:var(--burgundy)}
+.status .coupon{cursor:default}
+#notify{margin-top:30px;display:none}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(40,25,20,.55);display:none;align-items:center;justify-content:center;padding:20px;z-index:10}
+.modal.open{display:flex;animation:fade .3s}
+.modal-inner{width:100%;max-width:420px;display:flex;flex-direction:column;gap:18px;align-items:center}
+.modal .coupon{width:100%;min-height:220px;cursor:default;transform:none}
+.modal .coupon .ct{font-size:1.8rem}
+.modal .coupon .cd{font-size:1.15rem}
+.modal-actions{display:flex;flex-direction:column;gap:10px;width:100%}
+.modal-actions .btn{width:100%}
+.modal-actions .btn.ghost{background:var(--paper)}
+.linkbox{width:100%;font-family:inherit;font-size:.9rem;padding:10px;border-radius:8px;border:1px solid var(--gold);display:none}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 20px;border-radius:30px;font-size:1rem;opacity:0;transition:opacity .3s;z-index:20;pointer-events:none}
+.toast.show{opacity:1}
+</style>
+</head>
+<body>
+<div id="snow"></div>
+
+<!-- 1. COVER -->
+<section id="cover" class="screen">
+  <p class="eyebrow">A little gift for</p>
+  <h1 class="script name" id="coverTo"></h1>
+  <div class="cover-art" id="coverArt">
+    <img id="coverImg" alt="">
+    <div class="envelope"><div class="seal" id="seal"></div></div>
+  </div>
+  <button class="btn" id="openBtn">Open your gift</button>
+</section>
+
+<!-- 2. MESSAGE -->
+<section id="message" class="screen">
+  <div class="letter">
+    <p class="eyebrow">A message from</p>
+    <h2 class="script" id="msgFrom"></h2>
+    <p class="msg" id="msgText"></p>
+    <button class="btn" id="toBook">See your coupons</button>
+  </div>
+</section>
+
+<!-- 3. COUPON BOOK -->
+<section id="book" class="screen book">
+  <p class="eyebrow" id="bookEyebrow"></p>
+  <h1 class="script" id="bookTitle"></h1>
+  <div class="banner" id="banner" hidden></div>
+  <p class="sub" id="bookSub"></p>
+  <div class="grid" id="grid"></div>
+  <button class="btn" id="notify"></button>
+</section>
+
+<!-- ERROR -->
+<section id="error" class="screen">
+  <h1 class="script" style="font-size:2.8rem">Oops!</h1>
+  <p class="sub">This coupon link looks incomplete.<br>Please ask the sender to copy the full link again.</p>
+</section>
+
+<!-- COUPON POPUP -->
+<div class="modal" id="modal">
+  <div class="modal-inner">
+    <div class="coupon" id="mCoupon"><span class="no" id="mNo"></span><span class="ct" id="mTitle"></span><span class="cd" id="mDesc"></span><span class="stamp" id="mStamp">REDEEMED<small id="mDate"></small></span></div>
+    <div class="modal-actions">
+      <button class="btn" id="redeemBtn">Redeem this coupon</button>
+      <input class="linkbox" id="linkbox" readonly>
+      <button class="btn ghost" id="closeBtn">Close</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+/* ===== IMAGE SETTINGS — put your designs in the "assets" folder with these names.
+   Any file that is missing is simply skipped and the built-in design is used. ===== */
+var CONFIG = {
+  background: 'assets/background.jpg', // full-page background
+  cover:      'assets/cover.png',      // gift / envelope picture on the first screen
+  letter:     'assets/letter.jpg',     // background of the message card
+  coupon:     'assets/coupon.jpg',     // background of each coupon ticket
+  stamp:      'assets/stamp.png',      // "redeemed" stamp (transparent PNG)
+  snow: true
+};
+
+function $(id){return document.getElementById(id)}
+function dec(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';var bin=atob(str);var bytes=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)bytes[i]=bin.charCodeAt(i);return JSON.parse(new TextDecoder().decode(bytes))}
+function pad(n){return (n<10?'0':'')+n}
+function today(){var d=new Date();return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate())}
+function nice(iso){var p=iso.split('-');var d=new Date(+p[0],+p[1]-1,+p[2]);return isNaN(d)?'':d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}
+function hashStr(s){var h=0;for(var i=0;i<s.length;i++){h=(h*31+s.charCodeAt(i))|0}return 'hcoupon_'+(h>>>0).toString(36)}
+function show(id){['cover','message','book','error'].forEach(function(s){$(s).classList.toggle('active',s===id)});window.scrollTo(0,0)}
+function toast(t){var el=$('toast');el.textContent=t;el.classList.add('show');setTimeout(function(){el.classList.remove('show')},2600)}
+function loadImg(src,ok){if(!src)return;var im=new Image();im.onload=function(){ok(src)};im.src=src}
+
+// images
+loadImg(CONFIG.background,function(s){document.documentElement.style.setProperty('--bg-image','url("'+s+'")')});
+loadImg(CONFIG.cover,function(s){$('coverImg').src=s;$('coverArt').classList.add('has-img')});
+loadImg(CONFIG.letter,function(s){document.documentElement.style.setProperty('--letter-image','url("'+s+'")')});
+loadImg(CONFIG.coupon,function(s){document.documentElement.style.setProperty('--coupon-image','url("'+s+'")')});
+loadImg(CONFIG.stamp,function(s){document.documentElement.style.setProperty('--stamp-image','url("'+s+'")');document.body.classList.add('img-stamp')});
+
+// snow
+if(CONFIG.snow){for(var i=0;i<28;i++){var f=document.createElement('span');var sz=2+Math.random()*5;f.style.cssText='left:'+Math.random()*100+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+Math.random()*15+'s';$('snow').appendChild(f)}}
+
+// read link
+var params={};location.hash.slice(1).split('&').forEach(function(p){var k=p.indexOf('=');if(k>0)params[p.slice(0,k)]=p.slice(k+1)});
+var data=null;try{data=dec(params.d);if(!data||!data.c||!data.c.length)data=null}catch(e){data=null}
+
+var redeemed={}, KEY, statusMode=false, current=-1, confirmStep=false;
+
+window.addEventListener('hashchange',function(){location.reload()});
+if(!data){show('error')}else{init()}
+
+function init(){
+  KEY=hashStr(params.d);
+  var to=data.t||'You', from=data.f||'Me';
+  document.title=(data.h||'Christmas Coupons')+' for '+to;
+  $('coverTo').textContent=to;
+  $('seal').textContent=(from.charAt(0)||'♥').toUpperCase();
+  $('msgFrom').textContent=from;
+  $('msgText').textContent=data.m||'';
+  $('bookTitle').textContent=data.h||'Christmas Coupons';
+  $('notify').textContent='Let '+from+' know 💌';
+
+  if(params.r!==undefined){ // status link sent back to the giver
+    statusMode=true;
+    decodeURIComponent(params.r).split(',').forEach(function(x){var p=x.split('~');if(p[0]!=='')redeemed[+p[0]]=p[1]||''});
+    document.body.classList.add('status');
+    var n=Object.keys(redeemed).length;
+    $('bookEyebrow').textContent='Coupon update';
+    $('banner').hidden=false;
+    $('banner').textContent='🎉 '+to+' has redeemed '+n+' coupon'+(n===1?'':'s')+'!';
+    $('bookSub').textContent='Here is the latest from the coupon book.';
+    render();show('book');return;
+  }
+  try{redeemed=JSON.parse(localStorage.getItem(KEY))||{}}catch(e){redeemed={}}
+  $('bookEyebrow').textContent='For '+to+', with love from '+from;
+  $('bookSub').textContent='Tap a coupon to redeem it.';
+  $('openBtn').onclick=function(){data.m?show('message'):show('book')};
+  $('toBook').onclick=function(){show('book')};
+  render();
+  show(Object.keys(redeemed).length?'book':'cover');
+}
+
+function render(){
+  var g=$('grid');g.innerHTML='';
+  data.c.forEach(function(c,i){
+    var b=document.createElement('button');b.className='coupon'+(redeemed[i]!==undefined?' redeemed':'');
+    b.innerHTML='<span class="no"></span><span class="ct"></span><span class="cd"></span><span class="stamp">REDEEMED<small></small></span>';
+    b.querySelector('.no').textContent='No. '+pad(i+1);if(redeemed[i])b.querySelector('.no').innerHTML+=' · <b>USED '+nice(redeemed[i]).toUpperCase()+'</b>';
+    b.querySelector('.ct').textContent=c[0]||'';
+    b.querySelector('.cd').textContent=c[1]||'';
+    b.querySelector('small').textContent=redeemed[i]?nice(redeemed[i]):'';
+    if(!statusMode)b.onclick=function(){openCoupon(i)};
+    g.appendChild(b);
+  });
+  $('notify').style.display=(!statusMode&&Object.keys(redeemed).length)?'inline-block':'none';
+}
+
+function openCoupon(i){
+  current=i;confirmStep=false;var c=data.c[i];
+  $('mNo').textContent='No. '+pad(i+1);$('mTitle').textContent=c[0]||'';$('mDesc').textContent=c[1]||'';
+  var done=redeemed[i]!==undefined;
+  $('mCoupon').classList.toggle('redeemed',done);
+  $('mDate').textContent=done?nice(redeemed[i]):'';if(done)$('mNo').innerHTML+=' · <b>USED '+nice(redeemed[i]).toUpperCase()+'</b>';
+  $('redeemBtn').textContent=done?'Let '+(data.f||'them')+' know 💌':'Redeem this coupon';
+  $('linkbox').style.display='none';
+  $('modal').classList.add('open');
+}
+$('closeBtn').onclick=function(){$('modal').classList.remove('open')};
+$('modal').onclick=function(e){if(e.target===this)this.classList.remove('open')};
+
+$('redeemBtn').onclick=function(){
+  if(redeemed[current]!==undefined){shareStatus(data.c[current][0]);return}
+  if(!confirmStep){confirmStep=true;this.textContent='Tap again to confirm ✓';return}
+  redeemed[current]=today();
+  try{localStorage.setItem(KEY,JSON.stringify(redeemed))}catch(e){}
+  $('mDate').textContent=nice(redeemed[current]);$('mNo').innerHTML='No. '+pad(current+1)+' · <b>USED '+nice(redeemed[current]).toUpperCase()+'</b>';
+  $('mCoupon').classList.add('redeemed');
+  this.textContent='Let '+(data.f||'them')+' know 💌';
+  render();
+};
+$('notify').onclick=function(){shareStatus(null)};
+
+function shareStatus(title){
+  var r=Object.keys(redeemed).map(function(k){return k+'~'+redeemed[k]}).join(',');
+  var url=location.origin+location.pathname+'#d='+params.d+'&r='+encodeURIComponent(r);
+  var text=title?('I just redeemed "'+title+'"! 🎁'):('Here are the coupons I redeemed! 🎁');
+  if(navigator.share){navigator.share({title:data.h||'Coupons',text:text,url:url}).catch(function(){});return}
+  function fallback(){
+    if(!$('modal').classList.contains('open'))openCoupon(+Object.keys(redeemed)[0]);
+    var box=$('linkbox');box.value=url;box.style.display='block';box.select();
+    toast('Copy this link and send it to '+(data.f||'them')+' 💌');
+  }
+  if(navigator.clipboard){navigator.clipboard.writeText(text+' '+url).then(function(){toast('Link copied! Send it to '+(data.f||'them')+' 💌')},fallback)}
+  else fallback();
+}
+</script>
+</body>
+</html>

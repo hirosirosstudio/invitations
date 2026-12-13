@@ -18,7 +18,8 @@
   --ink:#3b2a22;        /* text */
 }
 *{box-sizing:border-box;margin:0;padding:0}
-html,body{min-height:100%}
+html,body{min-height:100%;overflow-x:hidden}
+.screen{overflow-x:clip}
 body{font-family:'Cormorant Garamond',Georgia,serif;color:var(--ink);background:var(--cream);overflow-x:hidden;font-size:18px}
 .screen{display:none;min-height:100vh;padding:36px 18px 60px;align-items:center;justify-content:center;flex-direction:column;text-align:center;position:relative;z-index:2}
 .screen.active{display:flex;animation:fade .6s ease}
@@ -92,7 +93,7 @@ body.img-stamp .stamp small{display:none}
 <!-- 1. COVER -->
 <section id="cover" class="screen">
   <p class="eyebrow">A little gift for</p>
-  <h1 class="script name" id="coverTo"></h1>
+  <h1 class="script name notranslate" translate="no" id="coverTo"></h1>
   <div class="cover-art" id="coverArt">
     <img id="coverImg" alt="">
     <div class="envelope"><div class="seal" id="seal"></div></div>
@@ -104,8 +105,8 @@ body.img-stamp .stamp small{display:none}
 <section id="message" class="screen">
   <div class="letter">
     <p class="eyebrow">A message from</p>
-    <h2 class="script" id="msgFrom"></h2>
-    <p class="msg" id="msgText"></p>
+    <h2 class="script notranslate" translate="no" id="msgFrom"></h2>
+    <p class="msg notranslate" translate="no" id="msgText"></p>
     <button class="btn" id="toBook">See your coupons</button>
   </div>
 </section>
@@ -113,7 +114,7 @@ body.img-stamp .stamp small{display:none}
 <!-- 3. COUPON BOOK -->
 <section id="book" class="screen book">
   <p class="eyebrow" id="bookEyebrow"></p>
-  <h1 class="script" id="bookTitle"></h1>
+  <h1 class="script notranslate" translate="no" id="bookTitle"></h1>
   <div class="banner" id="banner" hidden></div>
   <p class="sub" id="bookSub"></p>
   <div class="grid" id="grid"></div>
@@ -129,7 +130,7 @@ body.img-stamp .stamp small{display:none}
 <!-- COUPON POPUP -->
 <div class="modal" id="modal">
   <div class="modal-inner">
-    <div class="coupon" id="mCoupon"><span class="no" id="mNo"></span><span class="ct" id="mTitle"></span><span class="cd" id="mDesc"></span><span class="stamp" id="mStamp">REDEEMED<small id="mDate"></small></span></div>
+    <div class="coupon" id="mCoupon"><span class="no" id="mNo"></span><span class="ct notranslate" translate="no" id="mTitle"></span><span class="cd notranslate" translate="no" id="mDesc"></span><span class="stamp" id="mStamp">REDEEMED<small id="mDate"></small></span></div>
     <div class="modal-actions">
       <button class="btn" id="redeemBtn">Redeem this coupon</button>
       <input class="linkbox" id="linkbox" readonly>
@@ -169,7 +170,7 @@ loadImg(CONFIG.coupon,function(s){document.documentElement.style.setProperty('--
 loadImg(CONFIG.stamp,function(s){document.documentElement.style.setProperty('--stamp-image','url("'+s+'")');document.body.classList.add('img-stamp')});
 
 // snow
-if(CONFIG.snow){for(var i=0;i<28;i++){var f=document.createElement('span');var sz=2+Math.random()*5;f.style.cssText='left:'+Math.random()*100+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+Math.random()*15+'s';$('snow').appendChild(f)}}
+if(CONFIG.snow){for(var i=0;i<28;i++){var f=document.createElement('span');var sz=2+Math.random()*5;f.style.cssText='left:'+Math.random()*97+'%;width:'+sz+'px;height:'+sz+'px;animation-duration:'+(7+Math.random()*9)+'s;animation-delay:-'+Math.random()*15+'s';$('snow').appendChild(f)}}
 
 // read link
 var params={};location.hash.slice(1).split('&').forEach(function(p){var k=p.indexOf('=');if(k>0)params[p.slice(0,k)]=p.slice(k+1)});
@@ -215,7 +216,7 @@ function render(){
   var g=$('grid');g.innerHTML='';
   data.c.forEach(function(c,i){
     var b=document.createElement('button');b.className='coupon'+(redeemed[i]!==undefined?' redeemed':'');
-    b.innerHTML='<span class="no"></span><span class="ct"></span><span class="cd"></span><span class="stamp">REDEEMED<small></small></span>';
+    b.innerHTML='<span class="no"></span><span class="ct notranslate" translate="no"></span><span class="cd notranslate" translate="no"></span><span class="stamp">REDEEMED<small></small></span>';
     b.querySelector('.no').textContent='No. '+pad(i+1);if(redeemed[i])b.querySelector('.no').innerHTML+=' · <b>USED '+nice(redeemed[i]).toUpperCase()+'</b>';
     b.querySelector('.ct').textContent=c[0]||'';
     b.querySelector('.cd').textContent=c[1]||'';

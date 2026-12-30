@@ -1,0 +1,5 @@
+:root{--paper:#fbeedb;--ink:#54463a;--accent:#5f4a33;--gold:#a8864b;--gold2:#80622e;--deep:#efe0c8;--on:#4f3d2b;--line:#a8864b77;--cardbg:#fff8ec;--hov:#a8864b22;--shade:linear-gradient(#fbf1e099,#fbf1e055 60%,transparent);--bandbg:linear-gradient(#f3e4cb,#ecdabd);--fbg:#fffaf0;--fink:#43352a;--btn:#6b5337;--btnink:#fff6e8;--glow:#fff6dccc;--inside:radial-gradient(ellipse at 50% 20%,#cdb48e,#b0946b);--backf:linear-gradient(#e6d3b3,#f3e5cb);--blurb:1.02;--tapbg:#fbf1e0dd}
+.inv{padding:26px}.inv .frame{max-width:660px;border:solid transparent;border-width:clamp(46px,11vw,76px) clamp(38px,9vw,64px) clamp(52px,12vw,84px);border-image:url(img/frame.jpg) 142 140 160 140 stretch;padding:34px 8px 40px}
+.paper:not(.inv)>h2::before{content:"";display:block;width:220px;aspect-ratio:470/145;margin:0 auto 6px;background:url(img/sprig.jpg) center/contain no-repeat;-webkit-mask-image:radial-gradient(closest-side,#000 62%,transparent);mask-image:radial-gradient(closest-side,#000 62%,transparent)}
+
+.cue{display:none}.cov:before{background:none}.cov span{color:var(--ink);top:42%}.cov img{object-position:50% 78%}.vin i{color:#fff6e8}

@@ -1,7 +1,7 @@
 /* © hirosirosstudio. All rights reserved. */
 (async function(){
 var $=function(i){return document.getElementById(i)},all=function(s){return [].slice.call(document.querySelectorAll(s))};
-var D=null; try{D=await W.dec(location.hash)}catch(e){} var demo=!D; if(!D){ var ql=(/[?&]lang=(\w\w)/.exec(location.search)||[])[1]; D=W.defaults(I18N.g[ql]?ql:"en"); }
+var D=null; try{D=await W.dec(location.hash)}catch(e){} var demo=!D; if(!D){ var ql=(/[?&]lang=(\w\w)/.exec(location.search)||[])[1]; D=W.defaults(I18N.g[ql]?ql:"en"); D.yt="ZEcqHA7dbwM"; }
 var pv=/[#&]p=1/.test(location.hash),g=I18N.g[D.lang],l=D.lang;
 document.documentElement.lang=l==="gb"?"en-GB":l;
 all("[data-g]").forEach(function(e){e.textContent=g[e.dataset.g]});

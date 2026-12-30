@@ -26,14 +26,21 @@ if(ok){ var p2=function(n){return String(n).padStart(2,"0")},f=function(x){retur
 }else $("cd").style.display="none";
 /* sarki: gorunur YouTube oynaticisi */
 var yid=W.ytid(D.yt);
-function play(){ if(!yid)return; if(!$("yt").firstChild){var f=document.createElement("iframe");f.src="https://www.youtube-nocookie.com/embed/"+yid+"?autoplay=1&playsinline=1&rel=0";f.allow="autoplay; encrypted-media; picture-in-picture";f.referrerPolicy="strict-origin-when-cross-origin";f.title=g.song;f.allowFullscreen=true;$("yt").append(f)} $("player").hidden=false;$("songb").hidden=true; }
-function stop(){ $("yt").textContent="";$("player").hidden=true;$("songb").hidden=false; }
-$("songb").onclick=play;$("pc").onclick=stop;
+var PA={de:"Pause",fr:"Pause",es:"Pausar",it:"Pausa",nl:"Pauzeren",pt:"Pausar",pl:"Pauza",ru:"Пауза"}[l]||"Pause",fr=null,on=false;
+function lab(){$("rec").classList.toggle("on",on);$("mb").textContent=on?PA:g.play;$("cov").setAttribute("aria-label",g.play);$("cov").tabIndex=on?-1:0}
+function cmd(f){fr.contentWindow.postMessage(JSON.stringify({event:"command",func:f,args:[]}),"*")}
+function play(){ if(!yid)return; if(fr){cmd("playVideo");return}
+ fr=document.createElement("iframe");fr.src="https://www.youtube-nocookie.com/embed/"+yid+"?autoplay=1&playsinline=1&rel=0&enablejsapi=1&loop=1&playlist="+yid+"&origin="+encodeURIComponent(location.origin);fr.allow="autoplay; encrypted-media; picture-in-picture";fr.referrerPolicy="strict-origin-when-cross-origin";fr.title=g.song;
+ fr.onload=function(){fr.contentWindow.postMessage(JSON.stringify({event:"listening",id:1,channel:"widget"}),"*")};$("yt").append(fr);$("rec").classList.add("wait"); }
+addEventListener("message",function(e){ if(!fr||e.source!==fr.contentWindow)return;var m;try{m=JSON.parse(e.data)}catch(x){return}
+ var s=m.event==="onStateChange"?m.info:m.info&&m.info.playerState;if(typeof s!=="number")return;var o=s===1||s===3;if(o!==on){on=o;lab()} });
+function flip(){on?cmd("pauseVideo"):play()}
+if(yid){$("music").hidden=false;$("mono").textContent=[D.n1,D.n2].filter(Boolean).map(function(x){return Array.from(x.trim())[0]}).join(" & ");lab();$("mb").onclick=$("cov").onclick=$("disc").onclick=flip}
 /* zarf */
 var intro=$("intro"),done=false,calm=matchMedia("(prefers-reduced-motion:reduce)").matches;
 intro.setAttribute("aria-label",g.open);
 function open(e){ if(done)return;done=true;if(e)e.preventDefault();if(yid&&!pv)play();
- (calm?[0,0,0,0,50]:[0,700,1150,2300,3000]).forEach(function(ms,i){setTimeout(function(){intro.classList.add(["s1","s2","s3","s4","gone"][i]);if(i===4){document.body.classList.remove("locked");setTimeout(function(){intro.remove()},100);if(yid&&pv)$("songb").hidden=false}},ms)}); }
+ (calm?[0,0,0,0,50]:[0,700,1150,2300,3000]).forEach(function(ms,i){setTimeout(function(){intro.classList.add(["s1","s2","s3","s4","gone"][i]);if(i===4){document.body.classList.remove("locked");setTimeout(function(){intro.remove()},100)}},ms)}); }
 intro.onclick=open;intro.onkeydown=function(e){if(e.key==="Enter"||e.key===" ")open(e)};
 if(/[#&]o=1/.test(location.hash)||/[?&]open/.test(location.search)){done=true;intro.remove();document.body.classList.remove("locked")}
 if("IntersectionObserver" in window&&!calm){document.body.classList.add("js");var io=new IntersectionObserver(function(x){x.forEach(function(y){if(y.isIntersecting){y.target.classList.add("in");io.unobserve(y.target)}})},{threshold:.08});all(".rv").forEach(function(e){io.observe(e)})}

@@ -1,3 +1,0 @@
-:root{--paper:#fcf3e3;--ink:#4a2a28;--accent:#6b1a2b;--gold:#b98d4a;--gold2:#8a6326;--deep:#2b0710;--on:#f9ecd9;--line:#b98d4a77;--cardbg:#fffaf0;--hov:#b98d4a26;--shade:linear-gradient(#1d050a66,#1d050a22 60%,#1d050a55);--bandbg:radial-gradient(ellipse at top,#5a1424,#2b0710 75%);--fbg:#fdf5e8;--fink:#3a1a1c;--btn:#d9b06a;--btnink:#33090f;--glow:#f0c880aa;--inside:radial-gradient(ellipse at 50% 20%,#3c0a16,#1c0409);--backf:linear-gradient(#35091a,#5c1526);--blurb:.55;--tapbg:#1c0409cc}
-.inv{padding-block:190px 200px;background:url(img/tl.jpg) 0 0/min(56%,330px) no-repeat,url(img/br.jpg) 100% 100%/min(64%,390px) no-repeat,var(--paper);background-blend-mode:multiply}
-@media(min-width:680px){.inv{padding-block:210px}.inv .frame{max-width:520px}}
